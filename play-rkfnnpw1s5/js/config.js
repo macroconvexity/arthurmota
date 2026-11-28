@@ -146,7 +146,7 @@
     archetypes: {
       classic: { name: 'Classic town' },
       river:   { name: 'River town', oneway: true, day1: 'vertical', day1Half: 130, river: { half: 18, bridges: [0, 330], bridgeW: 26 } },
-      park:    { name: 'Park town', park: { half: 46, gapY: 200 } },
+      park:    { name: 'Park town', park: { half: 46, gapY: 70 } },
       rail:    { name: 'Rail town', day1: 'vertical', day1Half: 130, terrain: 'rail' },
       twin:    { name: 'Twin rivers', oneway: true, day1: 'vertical', day1Half: 130, terrain: 'twin' },
       mixed:   { name: 'River & rail', oneway: true, day1Half: 130, terrain: 'mixed' },
