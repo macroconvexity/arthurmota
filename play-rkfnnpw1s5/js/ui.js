@@ -845,6 +845,8 @@
     hintKeep: 'Keep saves it for a later morning.',
     // w_bugs15: Keep puts the new face in the one pocket: the offer says what it throws away
     rollKeepReplaces: function (name) { return 'Keep: replaces your kept ' + name + '.'; },
+    // w_small (s035): the free face landed with the same piece already free today (end-of-day card): it pays that piece's price
+    dieSwap: function (tool, n) { return (tool === 'light' ? 'Light' : 'Road') + ' already free today: +' + n + (n === 1 ? ' build point.' : ' build points.'); },
     rollUsedNote: 'In use today.', rollPassedNote: 'Passed: a normal day.', rollKeptNote: 'Kept for a later morning.',
     loanPaid: function (n) { return 'Loan: -' + n + (n === 1 ? ' build point' : ' build points') + ' today.'; },
     forecast: function (label) { return 'Tomorrow: ' + label; },
@@ -5151,8 +5153,8 @@
       if (!die || die.id === 'plain' || !(STR.rollFx[die.id])) return STR.rollNormal;
       // invisivel 1 (D1): a face 'Free build' do d20 da semaforo gratis quando ele ja existe (game.dieGrant):
       // a frase le o que o jogo deixou gratis de verdade
-      var fr = game.state && game.state.free;
-      if (die.id === 'free' && fr) return STR.today + ': ' + (fr.light ? STR.rollFreeLight : STR.rollFx.free);
+      // w_small: pela regra do game.dieGrant (antes lia st.free.light: com a carta Free traffic light e a face da rua dizia semaforo)
+      if (die.id === 'free') return STR.today + ': ' + (freeGrant(die, game.state && game.state.day) === 'light' ? STR.rollFreeLight : STR.rollFx.free);
       return STR.today + ': ' + STR.rollFx[die.id];
     }
     function bigDieSvg(value, faces, kind) {
@@ -5253,6 +5255,8 @@
       if (keptNow) rollKept.textContent = STR.rollKeptBtn(dieName(di.kept.id));
       var after = { used: s.dieFromKept ? '' : STR.rollUsedNote, passed: STR.rollPassedNote, kept: STR.rollKeptNote }[s.dieState];
       rollNote.textContent = (!offer && v2 && after) ? after : (offer && D.effect && D.effect.budget > 0 && pointsWasted(s) ? STR.pointsWaste : '');
+      // w_small (s035): a face gratis caiu com a mesma peca ja gratis hoje (carta): a linha diz que ela virou pontos
+      if (!offer && di.swap) rollNote.textContent = STR.dieSwap(di.swap.tool, di.swap.pts);
       if (offer && di.canKeep && di.kept) rollNote.textContent = (rollNote.textContent ? rollNote.textContent + ' ' : '') + STR.rollKeepReplaces(dieName(di.kept.id));   // w_bugs15
       rollTutEl.classList.add('gone');   // a linha do tutorial ('Tap the dice') sai depois de rolar
       return fx;

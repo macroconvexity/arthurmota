@@ -1188,6 +1188,8 @@
       view.hide();
     }
     function skip() { data.skipped = true; save(); dropCur(); }   // o anel vermelho (SAFETY) ainda aparece uma vez
+    // tool card or tip with Got it: the Play tap is its Got it (w_fix17); script steps are never closed by it
+    function playClosable() { return !!c.cur && !hidden && (c.cur.step.kind === 'tool' || c.cur.step.kind === 'tip') && info().btn === 'ok'; }
     function replay() {
       dropCur();
       try { store.clear(); } catch (e) {}
@@ -1221,10 +1223,10 @@
       bump: function () { c.touchAt = c.clock; try { if (view.again) view.again(); } catch (e) {} },
       // w_fix17 (cego 17, s105): a tool card or tip with Got it never eats the Play tap: the tap is its Got it, and the Play goes on
       // (the same close as a road built or a piece placed). Script steps keep holding the Play
-      playTap: function () {
-        if (!c.cur || hidden || !(c.cur.step.kind === 'tool' || c.cur.step.kind === 'tip') || info().btn !== 'ok') return false;
-        finish(); return true;
-      },
+      playTap: function () { if (!playClosable()) return false; finish(); return true; },
+      // w_small (w_fix17 item 4): the same cards in plan, for the view: a tap on the Play under the dark of a modal card
+      // (Traffic light, Two lanes: Continue cards) reaches it as playTap + Play
+      canPlayTap: function () { return playClosable() && st(c).phase === 'plan'; },
       handleUI: handleUI, handleGame: handleGame, cont: cont, slow: slow, tap: tap, skipTap: skipTap, dimTap: dimTap,
       touched: function () { c.touchAt = c.clock; }, againCount: function () { return c.againN || 0; },
       current: function () { return c.cur ? c.cur.step.id : null; },
@@ -1581,7 +1583,18 @@
         return true;
       } catch (x) { return false; }
     }
-    dims.forEach(function (d) { on(d, 'pointerdown', function (e) { stop(e); if (forwardTap(e)) return; if (h.dimTap) h.dimTap(); }); });
+    // w_small (w_fix17 item 4): the modal cards (Traffic light, Two lanes) put the dark over the Play; a tap there is the
+    // Play tap: the card closes (as Continue) and the Play button gets the tap, so the day starts. Script steps keep holding it
+    function playThrough(e) {
+      if (!e || !h.canPlayTap || !h.canPlayTap()) return false;
+      var pb = lookup('play'), R = pb ? rectOf(pb) : null, x = e.clientX, y = e.clientY;
+      if (!R || !(R.r > R.l && R.b > R.t) || !(typeof x === 'number' && typeof y === 'number') || !inRect(R, x, y, 4)) return false;
+      function press() { try { if (typeof pb.click === 'function') pb.click(); } catch (x2) {} }
+      press();                                          // the UI's Play closes the card itself (tutorial.playTap) and starts the day
+      if (h.canPlayTap()) { h.playTap(); press(); }     // a UI that did not close it: close it here, then the Play
+      return true;
+    }
+    dims.forEach(function (d) { on(d, 'pointerdown', function (e) { stop(e); if (playThrough(e)) return; if (forwardTap(e)) return; if (h.dimTap) h.dimTap(); }); });
     // dedo na tela (arrastando o mapa): nao mexer na camera por baixo dele
     on(doc, 'pointerdown', function () { pressed = true; });
     on(doc, 'pointerup', function () { pressed = false; });
@@ -1932,7 +1945,9 @@
       slow: function () { if (m) m.slow(); },
       tap: function () { if (m) m.tap(); },
       skipTap: function () { if (m) m.skipTap(); },
-      dimTap: function () { if (m) m.dimTap(); }
+      dimTap: function () { if (m) m.dimTap(); },
+      canPlayTap: function () { return !!m && m.canPlayTap(); },
+      playTap: function () { return !!m && m.playTap(); }
     };
     var view = null;
     try { view = doc ? createView(doc, o.render, h) : null; } catch (e) { view = null; }

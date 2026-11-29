@@ -119,6 +119,21 @@
     [DC().early, DC().late].forEach(function (t) { if (t) m = Math.max(m, maxDieBudget(t)); });
     return m;
   }
+  // w_small (s035): pontos de uma face gratis cuja peca ja estava gratis hoje = o preco de tabela da peca no dia
+  // (CRZ.toolPrice); swapMax = o maior desses precos (road e light, todos os capitulos): folga do teto do save
+  var SWAP_TOOLS = ['road', 'light'];
+  function swapPrice(t, day) {
+    var p = CRZ.toolPrice ? CRZ.toolPrice(t, day) : (CFG.tools[t] ? CFG.tools[t].cost : 0);
+    return typeof p === 'number' && isFinite(p) && p > 0 ? Math.round(p) : 0;
+  }
+  function swapMax() {
+    var m = 0;
+    SWAP_TOOLS.forEach(function (t) {
+      var T = CFG.tools[t]; if (!T) return;
+      (Array.isArray(T.costByChapter) ? T.costByChapter.concat([T.cost]) : [T.cost]).forEach(function (x) { if (typeof x === 'number' && x > m) m = x; });
+    });
+    return Math.round(m);
+  }
 
   // ---------- dado de antes (CFG.dice.early/late): so para abrir save antigo ----------
   var EFFECT_KEYS = ['budget', 'spawnMul', 'speedMul', 'patienceMul', 'free'];
@@ -254,6 +269,8 @@
       // sem escolha, ja valendo). kept = face guardada { id, value } ou null. debt = pontos que saem do orcamento de
       // amanha (Loan); debtPaid = quanto saiu hoje. nextDie fica null: a previsao nao mostra o dado (sistemas.md 3.2)
       dieState: 'none', kept: null, debt: 0, debtPaid: 0, dieFromKept: false,
+      // w_small (s035): a face gratis que caiu com a mesma peca ja gratis hoje (carta) virou pontos: { tool, pts } ou null
+      dieSwap: null,
       free: { road: false, light: false }, summary: null, draft: null,
       totalDelivered: 0, totalScore: 0, history: [], cards: [],
       // v2: capitulo de hoje (1..), dias por capitulo e carros entregues ate a manha do primeiro dia do capitulo
@@ -634,11 +651,16 @@
     }
     function cardGrants(tool) { return hasCard(tool === 'road' ? 'freeRoad' : 'freeLight'); }
     // aplica os pontos e a obra gratis da face; devolve quanto o orcamento mudou (face com custo nao passa de zero)
+    // w_small (s035, dono): a peca ja esta gratis hoje (carta do fim do dia): a face nao se perde em silencio, vale o
+    // preco de hoje da peca em pontos (st.dieSwap diz a tela do dado). O teto do save (budgetCap) cabe esses pontos
     function applyDie(die) {
       var b = (die && die.effect && die.effect.budget) || 0, before = st.budget;
       st.budget = Math.max(0, st.budget + b);
       var t = dieGrant(die);
-      if (t) st.free[t] = true;
+      if (t && st.free[t]) {
+        var p = swapPrice(t, st.day);
+        st.budget += p; st.dieSwap = { tool: t, pts: p };
+      } else if (t) st.free[t] = true;
       return st.budget - before;
     }
 
@@ -752,7 +774,7 @@
       var burn = (day === 1 || day === 6 ? 1 : 0) + (day < CFG.maxDays ? 1 : 0);   // w_endless2: igual ao jogo ate o dia 30 (no Endless, sem queima depois)
       for (var bi = 0; bi < burn; bi++) R();
       st.die = null; st.nextDie = null; st.rerolled = false;
-      st.dieState = 'none'; st.dieFromKept = false;
+      st.dieState = 'none'; st.dieFromKept = false; st.dieSwap = null;
       // Loan de ontem: sai do orcamento de hoje (ate zerar)
       st.debtPaid = Math.min(st.budget, st.debt || 0);
       st.budget -= st.debtPaid; st.debt = 0;
@@ -2985,6 +3007,7 @@
       return { tier: t, chapter: chapterOfDay(st.day), state: st.dieState, canRoll: needPlan() && !!t && st.dieState === 'none',
         offers: !!t && t !== 'gift', canKeep: st.dieState === 'offer' && canKeepToday(), kept: st.kept ? clone(st.kept) : null,
         canPlayKept: needPlan() && !!t && (st.dieState === 'none' || st.dieState === 'passed') && !!st.kept && faceUsable(st.kept.id, st.day), debtPaid: st.debtPaid || 0, debt: st.debt || 0,
+        swap: st.dieSwap ? { tool: st.dieSwap.tool, pts: st.dieSwap.pts } : null,
         keepFrom: DC().keepFrom, firstOffer: DC().firstOffer, costFrom: DC().costFrom };
     };
     // toque do jogador: sorteia a face (semente + dia), guarda e devolve. Face sem escolha ja vale; oferta espera
@@ -3343,6 +3366,7 @@
           day: st.day, phase: st.phase === 'run' ? 'plan' : st.phase, budget: st.budget,
           strikes: st.strikes, speed: st.speed, die: st.die, nextDie: st.nextDie, rerolled: st.rerolled,
           dieState: st.dieState, kept: st.kept, debt: st.debt || 0, debtPaid: st.debtPaid || 0, dieFromKept: !!st.dieFromKept,
+          dieSwap: (st.phase === 'plan' || st.phase === 'run') && st.dieSwap ? st.dieSwap : undefined,   // w_small (opcional; so a manha o le)
           free: st.free, summary: st.summary, lightHand: st.lightHand | 0, hand: handNorm(st.hand),
           draft: st.draft, totalDelivered: st.totalDelivered, totalScore: st.totalScore,
           history: st.history, dayTime: st.phase === 'run' ? 0 : st.dayTime,
@@ -3393,6 +3417,9 @@
       if (st.dieState === 'none') st.die = null;
       st.kept = keptOk(s.kept) ? { id: s.kept.id, value: s.kept.value } : null;
       st.debt = nat(s.debt) ? s.debt : 0; st.debtPaid = nat(s.debtPaid) ? s.debtPaid : 0; st.dieFromKept = s.dieFromKept === true;
+      // w_small: a face trocada por pontos (so a linha da tela do dado; os pontos ja estao no budget do save)
+      st.dieSwap = st.phase === 'plan' && (st.dieState === 'used' || st.dieState === 'auto') && isObj(s.dieSwap) && SWAP_TOOLS.indexOf(s.dieSwap.tool) >= 0 &&
+        nat(s.dieSwap.pts) && s.dieSwap.pts <= swapMax() ? { tool: s.dieSwap.tool, pts: s.dieSwap.pts } : null;
       st.summary = s.summary === undefined ? null : s.summary;
       // lost sobrevive ao save/load como inteiro >= 0 (save antigo sem o campo: 0)
       if (st.summary && typeof st.summary === 'object') st.summary.lost = (fin(st.summary.lost) && st.summary.lost > 0) ? Math.floor(st.summary.lost) : 0;
@@ -3752,7 +3779,10 @@
   function budgetCap(s) {
     // v2: renda das equipes (saves de antes de w_crew podiam ter 2 ativas: o teto segue cabendo nelas)
     var crewMax = CFG.crew ? Math.max(CFG.crew.maxActive || 0, 2) * (CFG.crew.perDay || 0) : 0;
-    return budgetAt(s.day) + CFG.carryCap + 2 + maxFaceBudget() + (s.speedApplied || 0) + crewMax;
+    // w_small: a face gratis trocada por pontos (dieSwap) so cai com a carta Free road/light (nunca junto da +2) e nao
+    // tem pontos proprios: ela ocupa a vaga da carta e a da face; o que passar das duas entra aqui
+    var swapX = Math.max(0, swapMax() - 2 - maxFaceBudget());
+    return budgetAt(s.day) + CFG.carryCap + 2 + maxFaceBudget() + swapX + (s.speedApplied || 0) + crewMax;
   }
   // mundo de save ou de uma entrada do Undo: as mesmas regras que o Sim garante em mundo valido
   function worldOk(w) {
