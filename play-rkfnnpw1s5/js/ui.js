@@ -2561,11 +2561,11 @@
     var WI_SLICE = 12, WI_CAP = 5000, wiQ = null, wiPort = null;
     function wiIds(s) {
       var w = game.world, h = s.hot || {}, L = [], k;
-      for (k in h) if (h.hasOwnProperty(k) && w.nodes[k] && !w.nodes[k].portal && degOf(w.nodes[k]) >= 3 && +h[k] >= HOT_TAP) L.push(+k);
+      for (k in h) if (h.hasOwnProperty(k) && isJunction(w.nodes[k]) && +h[k] >= HOT_TAP) L.push(+k);   // w_portal: a road end that became a crossing (portal, 3+ roads) too
       L.sort(function (a, b) { return (+h[b] - +h[a]) || (a - b); });
       L = L.slice(0, WI_NODES);
       var wn = worstNode(s, w);
-      if (wn && !wn.portal && degOf(wn) >= 3 && L.indexOf(wn.id) < 0) L.push(wn.id);
+      if (isJunction(wn) && L.indexOf(wn.id) < 0) L.push(wn.id);
       return L;
     }
     function wiStart(s) {
@@ -2708,7 +2708,7 @@
     function dawnIds(s, skip) {
       var w = game.world, h = s.hot || {}, kd = s.kinds || {}, mk = {}, L = [], k, M = s.marks && s.marks.list ? s.marks.list : [];
       for (k = 0; k < M.length; k++) if (M[k]) mk[M[k].id] = 1;
-      for (k in w.nodes) if (w.nodes.hasOwnProperty(k) && w.nodes[k] && !w.nodes[k].portal && degOf(w.nodes[k]) >= 3 && kd[k] && kd[k].v >= 1 && !(skip && skip.indexOf(+k) >= 0)) L.push(+k);
+      for (k in w.nodes) if (w.nodes.hasOwnProperty(k) && isJunction(w.nodes[k]) && kd[k] && kd[k].v >= 1 && !(skip && skip.indexOf(+k) >= 0)) L.push(+k);
       function cls(id) { return +h[id] >= HOT_TAP ? 0 : (mk[id] ? 1 : 2); }
       L.sort(function (a, b) { return (cls(a) - cls(b)) || (cls(a) === 0 ? (+h[b] - +h[a]) : 0) || ((kd[b].v || 0) - (kd[a].v || 0)) || (a - b); });
       return L;
@@ -2727,7 +2727,7 @@
       var s = game.state, id, n, j;
       while (q.later.length) {
         id = q.later.shift(); n = game.world.nodes[id]; j = null;
-        if (!n || n.portal || degOf(n) < 3 || wiPending(id)) continue;
+        if (!isJunction(n) || wiPending(id)) continue;
         try { if (!game.canReplay(id)) continue; j = s.phase === 'plan' ? game.whatIfJob(id, false, true) : game.whatIfJob(id); } catch (e) { warnOnce('game.whatIfJob', e); }
         if (!j || j.done) continue;
         j.bg = true; q.jobs.push(j); q.ready++;
@@ -2782,7 +2782,7 @@
         var h = game.state.hot || {}, kd = game.state.kinds || {}, L = [], best = null;
         for (k in w.nodes) if (w.nodes.hasOwnProperty(k)) {
           n = w.nodes[k];
-          if (!n || n.portal || n.tool === 'light' || degOf(n) < 3) continue;
+          if (!isJunction(n) || n.tool === 'light') continue;
           if (+h[k] >= RING_EVER_AT) L.push(n);
           else if (kd[k] && kd[k].v > 0 && (!best || kd[k].v > kd[best.id].v)) best = n;
         }
@@ -2793,7 +2793,7 @@
       }
       for (k in w.nodes) if (w.nodes.hasOwnProperty(k) && c < 6) {
         n = w.nodes[k];
-        if (!n || n.portal || n.tool || degOf(n) < need) continue;
+        if (!n || n.tool || degOf(n) < need || (n.portal && !isJunction(n))) continue;   // w_portal: a road end with 3+ roads takes a piece too
         if (!dry) addPulse(n.x, n.y);
         c++;
       }
@@ -6172,7 +6172,7 @@
     }
     function signCount(w) {
       var n = 0, k, N = (w && w.nodes) || {};
-      for (k in N) if (N.hasOwnProperty(k) && N[k] && N[k].tool && !N[k].portal) n++;
+      for (k in N) if (N.hasOwnProperty(k) && N[k] && N[k].tool && (!N[k].portal || isJunction(N[k]))) n++;
       return n;
     }
     function chapterDoneOf(sm) {
@@ -8067,7 +8067,7 @@
       whereAm.at = now;
       var lc = game.lightCap(); if (!lc || !isFinite(lc.cap) || lc.hand > 0 || lc.used < lc.cap || lc.used < 1) return;
       var hot = s.hot || {}, rings = [], mv = null;
-      for (k in hot) if (hot.hasOwnProperty(k) && w.nodes[k] && !w.nodes[k].portal && degOf(w.nodes[k]) >= 3 && +hot[k] >= HOT_TAP && w.nodes[k].tool !== 'light') rings.push(+k);
+      for (k in hot) if (hot.hasOwnProperty(k) && isJunction(w.nodes[k]) && +hot[k] >= HOT_TAP && w.nodes[k].tool !== 'light') rings.push(+k);
       rings.sort(function (a, b) { return (+hot[b] - +hot[a]) || (a - b); });
       rings = rings.slice(0, WHERE_RINGS);
       // o cartao aberto agora tambem conta (o toque no semaforo apontado precisa do 'e se' dos semaforos antes do toque na linha)

@@ -1311,7 +1311,7 @@
         }
       }
       if (A.park) {
-        var K = A.park, x0 = -K.half * z + ox, x1 = K.half * z + ox, gy = K.gapY * z, far = (L.ry + 200) * z;
+        var K = A.park, x0 = -K.half * z + ox, x1 = K.half * z + ox, gy = ((game.state.parkGapY) || K.gapY) * z, far = (L.ry + 200) * z;
         ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.4; ctx.setLineDash([9, 6]);
         ctx.beginPath(); ctx.rect(x0, oy - far, x1 - x0, far - gy); ctx.stroke();
         ctx.beginPath(); ctx.rect(x0, oy + gy, x1 - x0, far - gy); ctx.stroke();

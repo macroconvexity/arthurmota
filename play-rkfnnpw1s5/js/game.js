@@ -304,6 +304,10 @@
       yday: null, planTools: null, marks: null, planLanes: null,   // w_bugs12: planLanes = id -> faixas de cada rua ao comecar o plano
       // v2: forma da cidade (CFG.archetypes, v2/nivel.md 3.2): 'classic' | 'river' | 'park'
       archetype: 'classic',
+      // w_park2: gargalo do parque desta partida (0 = o de CFG). Partida nova grava o de CFG; save antigo sem o campo, oldGapY
+      parkGapY: 0,
+      // w_rail: passagens de lado da ferrovia desta partida ([lo, hi], null fora do rail). Partida nova grava o de CFG; save antigo sem o campo, oldSide
+      railSide: null,
       // v2: Road crew (CFG.crew). active = dias que faltam de cada equipe; income = pontos que entraram hoje;
       // offer = a oferta esta aberta nesta manha; hired = equipes contratadas na partida; next = primeiro dia em que a
       // oferta pode voltar (0 = CFG.crew.fromDay; Hire ou Not now poe hoje + gapDays). Vai no save.
@@ -422,7 +426,7 @@
         var nd = world.nodes[ids[i]], yy = y[ids[i]];
         if (!nd || !nd.tool || !WATCH_TOOLS[nd.tool] || nd.tool === 'upgrade' || pt[ids[i]] === nd.tool) continue;
         // w_bugs13: crossing with no cars yesterday (a new one): no 'before' to compare; the summary says how it did if cars came today
-        if (!yy || !(yy.n > 0)) { if (!nd.portal && degree(nd) >= 3) out.list.push({ id: ids[i], tool: nd.tool, w: 0, n: 0, fresh: true }); continue; }
+        if (!yy || !(yy.n > 0)) { if (degree(nd) >= 3) out.list.push({ id: ids[i], tool: nd.tool, w: 0, n: 0, fresh: true }); continue; }
         out.list.push({ id: ids[i], tool: nd.tool, w: yy.w, n: yy.n });
       }
       // Two lanes posta pelo cartao: a linha de amanha fala do cruzamento da escolha
@@ -462,11 +466,12 @@
       // w_why: o registro de ontem fica ao lado (troublePrev) para a tela de derrota dizer se o cruzamento ja tinha avisado; close = o 'Close call' do dia
       st.troublePrev = st.trouble && st.trouble.day === st.day - 1 ? st.trouble : null;
       st.trouble = { day: st.day, len: st.dayLen, nodes: rec, close: st.summary && st.summary.close && st.summary.lockNode != null ? st.summary.lockNode : null };
-      // w_choice2: a espera e os carros de todo cruzamento de 3+ ruas que teve carro (nao so os que acenderam o anel)
+      // w_choice2: a espera e os carros de todo cruzamento de 3+ ruas que teve carro (nao so os que acenderam o anel); w_portal: a ponta
+      // de rua que virou cruzamento (portal com 3+ ruas) tambem (a linha do resumo da peca posta nela e o "yesterday" do cartao)
       var yd = {};
       for (i = 0; i < ids.length; i++) {
         var yn = world.nodes[ids[i]], yw = Math.max(runWait[ids[i]] || 0, yn ? waitNow(ids[i], yn) : 0), yc = runPass[ids[i]] | 0;
-        if (yn && !yn.portal && degree(yn) >= 3 && (yc > 0 || yw > 0)) yd[ids[i]] = { w: r1(yw), n: yc };
+        if (yn && degree(yn) >= 3 && (yc > 0 || yw > 0)) yd[ids[i]] = { w: r1(yw), n: yc };
       }
       if (st.marks && st.marks.day === st.day) for (i = 0; i < st.marks.list.length; i++) { var mk = st.marks.list[i], yy = yd[mk.id]; mk.now = { w: yy ? yy.w : 0, n: yy ? yy.n : 0 }; }
       st.yday = { day: st.day, nodes: yd };
@@ -1187,10 +1192,21 @@
       return { active: A, income: nat(c && c.income) ? c.income : 0, offer: !!(c && c.offer === true), hired: nat(c && c.hired) ? c.hired : 0, day: nat(c && c.day) ? c.day : 0,
                next: nat(c && c.next) && c.next <= 60 ? c.next : 0 };
     }
-    function archCfg() { return (CFG.archetypes && CFG.archetypes[st.archetype]) || {}; }
+    var archMemo = null, archMemoKey = null;
+    function archCfg() {
+      var A = (CFG.archetypes && CFG.archetypes[st.archetype]) || {};
+      // w_park2: o parque usa o gargalo gravado na partida (save antigo fica com a geometria em que nasceu)
+      if (!A.park || !st.parkGapY || st.parkGapY === A.park.gapY) return A;
+      var key = st.archetype + ':' + st.parkGapY;
+      if (archMemoKey !== key || !archMemo || archMemo.src !== A) {
+        archMemo = { src: A, cfg: Object.assign({}, A, { park: Object.assign({}, A.park, { gapY: st.parkGapY }) }) }; archMemoKey = key;
+      }
+      return archMemo.cfg;
+    }
     var terrainCache=null,terrainArch=null;
     function expandedTerrain(){
-      if(terrainArch!==st.archetype){terrainArch=st.archetype;terrainCache=CRZ.Terrain.make(archCfg().terrain,seed);}
+      var tk=st.archetype+(st.railSide?':'+st.railSide.join(','):'');   // w_rail: as passagens da partida entram na chave
+      if(terrainArch!==tk){terrainArch=tk;terrainCache=CRZ.Terrain.make(archCfg().terrain,seed,{side:st.railSide});}
       return terrainCache||[];
     }
     // ponto dentro do terreno (agua ou parque): ali nao nasce no
@@ -3345,6 +3361,10 @@
         cards: activeCards, placed: placed, paid: paidForSave(), ow: st.phase === 'plan' && Object.keys(owDay).length ? owDay : undefined, hot: hot, hotMap: hotForSave(), undo: undoForSave(),
         // v2c: manutencao, escolhas da partida, forma da cidade, dia da mudanca por dentro e Road crew
         upkeep: st.upkeep, perks: st.perks, archetype: st.archetype, shiftDay: shiftDay, crew: st.crew,
+        // w_park2: gargalo do parque em que a partida nasceu (campo opcional: save sem ele e de antes, carrega com oldGapY)
+        parkGapY: st.parkGapY || undefined,
+        // w_rail: passagens de lado da ferrovia em que a partida nasceu (campo opcional: save sem ele e de antes, carrega com oldSide)
+        railSide: st.railSide ? st.railSide.slice() : undefined,
         // v2m: forma de cada cruzamento (calm, main, even, heavy) que o conselho da manha le
         kinds: st.kinds,
         // v2x: o 'e se' do dia que acabou e a memoria do conselho por cruzamento (estavel entre dias e reloads)
@@ -3416,6 +3436,8 @@
       st.mode = modeOk(saved.mode) ? saved.mode : 'free'; st.date = st.mode === 'daily' && dateOk(saved.date) ? saved.date : null;
       syncWorldEndless();
       if (typeof saved.archetype === 'string' && CFG.archetypes && own(CFG.archetypes, saved.archetype)) st.archetype = saved.archetype;
+      st.parkGapY = parkGapOf(st.archetype, saved.parkGapY);
+      st.railSide = railSideOf(st.archetype, saved.railSide);
       shiftDay = nat(saved.shiftDay) ? saved.shiftDay : 0;
       // semaforo na mao: nunca mais que o teto (save de antes do teto pode ter mais no mapa); save sem o campo: nenhum
       st.lightHand = nat(s.lightHand) ? Math.min(s.lightHand, lightCap()) : 0;
@@ -3461,6 +3483,8 @@
       if (needCp && st.phase === 'plan') takeCheckpoint();
     } else {
       st.archetype = archetypeOf(seed, opts.archetype);
+      st.parkGapY = parkGapOf(st.archetype, (CFG.archetypes[st.archetype] || {}).park ? CFG.archetypes[st.archetype].park.gapY : 0);
+      st.railSide = railSideOf(st.archetype, ((CFG.archetypes[st.archetype] || {}).rail || {}).side);
       // rua do dia 1: no Rio ela e vertical e ja e a ponte 1 (v2/nivel.md 3.2)
       var vert = archCfg().day1 === 'vertical', h1 = archCfg().day1Half || 90;
       var a = idOf(world.addNode(vert ? 0 : -h1, vert ? -h1 : 0, { portal: true }));
@@ -3486,6 +3510,23 @@
     };
     g.terrain = expandedTerrain();
     return g;
+  }
+  // w_park2: gargalo do parque da partida. Valor gravado (inteiro entre 20 e 1000) vale; sem ele (save de antes), o antigo
+  // (CFG oldGapY, ou o de CFG se nao houver). Fora do parque: 0
+  // w_rail: passagens de lado da ferrovia da partida ([lo, hi], distancia ao centro). Valor gravado (dois numeros, 40 <= lo <= hi <= 1000)
+  // vale; sem ele (save de antes) ou estragado, o antigo (CFG oldSide). Fora do rail: null
+  function railSideOf(arch, v) {
+    var K = CFG.archetypes && CFG.archetypes[arch] && CFG.archetypes[arch].rail;
+    if (!K) return null;
+    if (Array.isArray(v) && v.length === 2 && fin(v[0]) && fin(v[1]) && v[0] >= 40 && v[0] <= v[1] && v[1] <= 1000) return [v[0], v[1]];
+    var o = K.oldSide || K.side;
+    return [o[0], o[1]];
+  }
+  function parkGapOf(arch, v) {
+    var K = CFG.archetypes && CFG.archetypes[arch] && CFG.archetypes[arch].park;
+    if (!K) return 0;
+    if (nat(v) && v >= 20 && v <= 1000) return v;
+    return nat(K.oldGapY) ? K.oldGapY : K.gapY;
   }
   // v2: forma da cidade. opts.archetype: um id (river, park, classic) escolhe direto; 'seed' sorteia pela semente
   // (CFG.archetypeList; e o que main.js pede da segunda partida em diante); sem pedido: Classica (testes e ferramentas)

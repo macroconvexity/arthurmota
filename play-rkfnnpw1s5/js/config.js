@@ -146,8 +146,8 @@
     archetypes: {
       classic: { name: 'Classic town' },
       river:   { name: 'River town', oneway: true, day1: 'vertical', day1Half: 130, river: { half: 18, bridges: [0, 330], bridgeW: 26 } },
-      park:    { name: 'Park town', park: { half: 46, gapY: 70 } },
-      rail:    { name: 'Rail town', day1: 'vertical', day1Half: 130, terrain: 'rail' },
+      park:    { name: 'Park town', park: { half: 46, gapY: 200, oldGapY: 70 } },   // w_park2: gargalo de 200 so em partida nova; save sem parkGapY (de antes) carrega com oldGapY
+      rail:    { name: 'Rail town', day1: 'vertical', day1Half: 130, terrain: 'rail', rail: { side: [140, 190], oldSide: [225, 290] } },   // w_rail: passagens de lado mais perto so em partida nova; save sem railSide (de antes) carrega com oldSide
       twin:    { name: 'Twin rivers', oneway: true, day1: 'vertical', day1Half: 130, terrain: 'twin' },
       mixed:   { name: 'River & rail', oneway: true, day1Half: 130, terrain: 'mixed' },
       bend:    { name: 'River bend', oneway: true, day1: 'vertical', day1Half: 130, terrain: 'bend' },
@@ -776,10 +776,11 @@
         out.push({x:.75*a.x+.25*b.x,y:.75*a.y+.25*b.y},{x:.25*a.x+.75*b.x,y:.25*a.y+.75*b.y});
       }return out;
     }
-    function make(id,seed){
+    // opt.side (rail): [lo, hi], distancia das passagens de lado ao centro; sem ele, [225, 290] (a de antes). Mesmos sorteios
+    function make(id,seed,opt){
       var r=CRZ.rng((seed^0x64e91a77)>>>0),n=function(a,b){return a+(b-a)*r();};
       var E=10000,k=function(v){return [[-E,v],[E,v]];};
-      if(id==='rail')return [band('rail','x',k(0),8,[0,n(-290,-225),n(225,290)],32)];
+      if(id==='rail'){var sd=(opt&&opt.side)||[225,290];return [band('rail','x',k(0),8,[0,n(-sd[1],-sd[0]),n(sd[0],sd[1])],32)];}
       if(id==='twin'){
         var d=n(64,78);
         return [band('water','x',k(-d),n(10,13),[0,n(-255,-200),n(205,260)],36),
