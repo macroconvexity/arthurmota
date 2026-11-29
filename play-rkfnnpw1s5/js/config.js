@@ -62,7 +62,10 @@
     lockSeconds: 8,       // s com estresse >= 1 para travar o cruzamento
     // barra do resumo e "Close call" (w_risk): o anel cheio so leva a barra ate ringMax; dali a barra e o relogio da trava.
     // "Close call" so quando o pior cruzamento chegou a closeSecs s (ou menos) de travar
-    riskBar: { ringMax: 0.3, closeSecs: 4 },
+    // w_tension (teste cego 17, Tensao 3/10): com ringMax 0,3 o anel cheio parava a barra em 30% e a mediana do Easy ficava
+    // em 30% do dia 17 ao 30 com anel vermelho em 99% dos dias. wait: a barra e a espera do pior motorista sobre a espera
+    // que trava (summary.ringPart); ringMax so vale para save antigo sem ringPart. web/dev/review/w_tension/REPORT.md
+    riskBar: { ringMax: 0.3, closeSecs: 4, wait: true },
 
     // dia
     // s a 1x (o dia roda a 4x por padrao; o jogador troca a velocidade). Dias 1 e 2 eram 22 e 32 (~5 s e 8 s

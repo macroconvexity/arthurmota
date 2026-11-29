@@ -1434,6 +1434,10 @@
     if (!sm) return 0;
     var pk = Math.max(0, Math.min(1, +sm.peak || 0)), ln = Math.max(0, Math.min(1, +sm.lockNear || 0));
     if (sm.failed || ln >= 1) return 1;
+    // w_tension (CFG.riskBar.wait): a barra e a espera do pior motorista sobre a espera que trava. O anel cheio e ringPart
+    // (paciencia / (paciencia + relogio), cerca de 0,5 do dia 5); o relogio da trava enche o resto. Sem ringPart (save antigo) cai na regra do w_risk
+    var RB = CRZ.CFG && CRZ.CFG.riskBar, rp = +sm.ringPart;
+    if (RB && RB.wait && rp > 0 && rp < 1) return Math.min(0.99, rp * pk + (1 - rp) * ln);
     // w_risk: o anel cheio leva a barra so ate CFG.riskBar.ringMax; dali em diante e o relogio da trava (margem em segundos)
     return Math.max(pk * ((CRZ.CFG && CRZ.CFG.riskBar && CRZ.CFG.riskBar.ringMax) || 0.3), Math.min(0.99, ln));
   }

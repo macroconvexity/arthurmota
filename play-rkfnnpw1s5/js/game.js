@@ -1051,6 +1051,10 @@
       var lockSecsDay = (typeof world.lockSecs === 'function' && +world.lockSecs()) || CFG.lockSeconds || 8;
       var marginS = lockNear > 0 ? Math.round(Math.max(0, lockSecsDay * (1 - lockNear)) * 10) / 10 : null;
       var closeNow = !failed && gl === 0 && marginS !== null && marginS <= ((CFG.riskBar && CFG.riskBar.closeSecs) || 4);
+      // w_tension: parte da espera que trava que cabe no anel (paciencia / (paciencia + relogio da trava)). A barra do resumo
+      // vira a espera do pior motorista sobre a espera que trava (ui.js jamBar); sem o campo (save antigo) vale ringMax
+      var patDay = typeof world.patienceSecs === 'function' ? +world.patienceSecs() : 0;
+      var ringPart = patDay > 0 && lockSecsDay > 0 ? Math.round(patDay / (patDay + lockSecsDay) * 1000) / 1000 : null;
       var headline = failed ? 'Locked!'
         : closeNow ? 'Close call'
         : recordNow ? 'New record'
@@ -1069,7 +1073,7 @@
         // v2x: quanto o pior cruzamento chegou do jam (0 a 1; 1 = travou hoje, contando ou nao como strike)
         lockNear: failed || gl > 0 ? 1 : Math.round(Math.min(0.99, lockNear) * 100) / 100,
         // w_risk: segundos que faltaram para o pior cruzamento travar (null = o anel nao encheu) e qual era; close = Close call
-        margin: failed || gl > 0 ? 0 : marginS, lockNode: lockNear > 0 ? lockNearId : null, close: closeNow,
+        margin: failed || gl > 0 ? 0 : marginS, lockNode: lockNear > 0 ? lockNearId : null, close: closeNow, ringPart: ringPart,
         // carros perdidos no dia (portal sem rota, mao unica): o sim conta cada carro uma vez. Gravado no
         // resumo para o "Lost cars: N" sobreviver a save/load (o world.stats zera no load)
         lost: s.lost || 0
