@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T07:33:05Z",
+ "updated": "2026-12-01T08:30:45Z",
  "slot": "manual",
- "as_of_ny": "2026-12-01 02:31",
+ "as_of_ny": "2026-12-01 03:29",
  "last_close": "2026-11-30",
  "live_since": "2026-10-07",
  "in_sample": true,
@@ -105,21 +105,21 @@
    "name": "State Street SPDR S&P Biotech ETF",
    "side": "buy",
    "w_from": 0.0,
-   "w_to": 0.167133
+   "w_to": 0.167134
   },
   {
    "t": "XLV",
    "name": "State Street Health Care Select Sector SPDR ETF",
    "side": "buy",
    "w_from": 0.310003,
-   "w_to": 0.32981
+   "w_to": 0.329811
   },
   {
    "t": "IBB",
    "name": "iShares Biotechnology ETF",
    "side": "buy",
    "w_from": 0.223619,
-   "w_to": 0.23447
+   "w_to": 0.234469
   },
   {
    "t": "CURE",
@@ -146,33 +146,33 @@
     "label": "Since 2012",
     "start": "2012-01-03",
     "end": "2026-11-30",
-    "sys_cagr": 0.190443,
+    "sys_cagr": 0.205039,
     "spy_cagr": 0.145443,
-    "sys_maxdd": -0.524716,
+    "sys_maxdd": -0.522921,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.6047,
+    "sys_sharpe": 0.6347,
     "spy_sharpe": 0.7999
    },
    {
     "label": "2012 to 2022-09",
     "start": "2012-01-03",
     "end": "2022-09-30",
-    "sys_cagr": 0.138075,
-    "spy_cagr": 0.123395,
-    "sys_maxdd": -0.524716,
+    "sys_cagr": 0.137498,
+    "spy_cagr": 0.123394,
+    "sys_maxdd": -0.522921,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.5262,
+    "sys_sharpe": 0.5238,
     "spy_sharpe": 0.7402
    },
    {
     "label": "Since 2022-10",
     "start": "2022-10-03",
     "end": "2026-11-30",
-    "sys_cagr": 0.337761,
+    "sys_cagr": 0.399485,
     "spy_cagr": 0.204664,
     "sys_maxdd": -0.415412,
     "spy_maxdd": -0.187552,
-    "sys_sharpe": 0.7769,
+    "sys_sharpe": 0.8739,
     "spy_sharpe": 0.9612
    },
    {
@@ -190,12 +190,12 @@
   "yearly": [
    {
     "year": 2012,
-    "sys": 0.107251,
-    "spy": 0.159904
+    "sys": 0.107252,
+    "spy": 0.159903
    },
    {
     "year": 2013,
-    "sys": 1.021606,
+    "sys": 1.021605,
     "spy": 0.323077
    },
    {
@@ -210,37 +210,37 @@
    },
    {
     "year": 2016,
-    "sys": 0.180971,
+    "sys": 0.18097,
     "spy": 0.119979
    },
    {
     "year": 2017,
-    "sys": 0.607549,
+    "sys": 0.60755,
     "spy": 0.217054
    },
    {
     "year": 2018,
-    "sys": -0.309936,
+    "sys": -0.307261,
     "spy": -0.04569
    },
    {
     "year": 2019,
-    "sys": 0.153517,
-    "spy": 0.312239
+    "sys": 0.1534,
+    "spy": 0.312238
    },
    {
     "year": 2020,
-    "sys": 0.430776,
-    "spy": 0.183316
+    "sys": 0.430775,
+    "spy": 0.183317
    },
    {
     "year": 2021,
     "sys": 0.219715,
-    "spy": 0.287288
+    "spy": 0.287287
    },
    {
     "year": 2022,
-    "sys": -0.159503,
+    "sys": 0.003732,
     "spy": -0.181754
    },
    {
@@ -255,8 +255,8 @@
    },
    {
     "year": 2025,
-    "sys": 0.568607,
-    "spy": 0.177191
+    "sys": 0.568603,
+    "spy": 0.17719
    },
    {
     "year": 2026,
