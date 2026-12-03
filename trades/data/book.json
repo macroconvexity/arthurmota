@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03 18:06 UTC",
+ "updated": "2026-12-03 18:38 UTC",
  "started": "2026-10-08",
  "through": "2026-10-14",
  "nav": [
@@ -23,7 +23,7 @@
   },
   {
    "date": "2026-10-13",
-   "book": 0.658532,
+   "book": 0.659526,
    "model": 0.923813,
    "spy": 1.001016
   },
@@ -103,7 +103,7 @@
    "name": "ProShares Ultra Semiconductors",
    "side": "buy",
    "price": 86.7599,
-   "w": 0.18
+   "w": 0.1797
   },
   {
    "date": "2026-10-14",
@@ -111,7 +111,7 @@
    "name": "Direxion Daily Healthcare Bull 3X ETF",
    "side": "sell",
    "price": 137.6701,
-   "w": 0.1806
+   "w": 0.1804
   },
   {
    "date": "2026-10-13",
