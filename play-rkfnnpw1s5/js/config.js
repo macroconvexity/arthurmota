@@ -13,7 +13,7 @@
     // primeiro dia daquele capitulo (checkpoint gravado no save), sem zerar a partida.
     chapterDays: 10,
     panLockDays: 3,       // dias 1 a 3: um dedo no vazio nao move o mapa (so dois dedos); do dia 4 um dedo move (ui.js, textos de ajuda)
-    maxStrikes: 3,        // strikes por capitulo (difficulty.js troca: Easy 4, Normal 4)
+    maxStrikes: 3,        // strikes por capitulo fora da regra de um strike (difficulty.js troca: Easy 4, Normal 4); com a regra da partida inteira (as duas dificuldades) main.js põe 1
     strikeGraceUntil: 5,  // dias 1 a 5: o cruzamento trava e aparece como sempre, mas nao conta strike nem encerra o dia
     graceUnlockSeconds: 4, // dias livres: o cruzamento travado destrava sozinho depois disso (s de jogo); o Boost tambem destrava
     graceRelief: 0.4,     // estresse que sai do cruzamento quando ele destrava sozinho num dia livre
@@ -138,7 +138,7 @@
     // w_light: a carta do dia 19 saiu (a Roundabout libera no dia 12 para todos; as vagas de semaforo cresceram em lightCap)
     choiceCard: null,
     // v2 (2026-11-16, v2/nivel.md 3.2 e 3.3): formas de cidade, uma por partida, escolhida pela semente
-    // (game.js archetypeOf; a primeira partida e sempre a Classica, main.js). Terreno sem cor nova (R8): o rio e uma
+    // (game.js archetypeOf; com terrainExpansionEnabled a primeira partida ja sorteia entre as oito; sem a expansao, a primeira e a Classica, main.js). Terreno sem cor nova (R8): o rio e uma
     // faixa em colors.grid sem contorno; o parque e um contorno tracejado em colors.inkSoft sem preenchimento.
     //  river: faixa |y| < half no meio do lote; a rua do dia 1 e vertical (260: o T do dia 2 nasce fora da agua) e ja e
     //    a ponte 1 (x = 0); a ponte 2 so no

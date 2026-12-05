@@ -1891,6 +1891,15 @@
         if (n.rate === CFG.growPortal.weakRate) weak.push(n); else if (!(n.rate > 0 && n.rate < 1)) full.push(n);
       }
       if (!weak.length || full.length < 3) return null;
+      // w_ev55 (cego 18, day 13): the road end of an event already announced for today or later never turns weak (the event lost its
+      // road end and silently did not happen). The counts above stay the same, so the rng is drawn exactly as before
+      var evs = st.events && Array.isArray(st.events.list) ? st.events.list : [];
+      var fullOk = full.filter(function (n) { return !evs.some(function (ev) { return ev && ev.node === n.id && ev.day >= newDay; }); });
+      if (fullOk.length) full = fullOk;
+      // w_ev55 (cego 18, s177): the shift says 'more cars use this road end now'; a weak road end that a ring later joined (2 roads) reads
+      // as a bend. Prefer a real road end (1 road) when there is one; same single draw
+      var weakEnd = weak.filter(function (n) { return n.edges.length === 1; });
+      if (weakEnd.length) weak = weakEnd;
       var up = weak[Math.floor(R() * weak.length)];
       // a cheia que vira fraca: a de menor pico de ontem (empate: a mais perto do centro, depois o menor id)
       full.sort(function (a, b) { return ((hot[a.id] || 0) - (hot[b.id] || 0)) || (dist(a.x, a.y, 0, 0) - dist(b.x, b.y, 0, 0)) || (a.id - b.id); });

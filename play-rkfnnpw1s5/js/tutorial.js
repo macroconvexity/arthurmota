@@ -1897,6 +1897,9 @@
     }
     function hide() {
       openCls(false);
+      // w_skip: sem balao nao ha pulo armado. Antes o retangulo do botao e o 'armed' do ultimo quadro ficavam vivos
+      // depois de pular (ou com o menu aberto) e engoliam o toque seguinte naquela area (ex.: 'Back to game')
+      curInf = null; armRect = null;
       setHidden(null);
       wrap.className = 'crz-tut';
       box.className = 'crz-tut-box';

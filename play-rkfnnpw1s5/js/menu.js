@@ -172,7 +172,7 @@
     return j && j.st ? num(j.st.day) : 0;
   }
   // dia 2 em diante, ou o dia 1 ja jogado (resumo/carta): o save retoma a partida, nao e um comeco
-  // nv8 7: limite de strikes da dificuldade em jogo (4 Easy, 3 Normal), lido na hora
+  // nv8 7: limite de strikes da dificuldade em jogo (4 no Easy e 4 no Normal, difficulty.js), lido na hora
   function strikesNow() {
     var C = CRZ.CFG || {}, D = CRZ.difficulty, P = D && C.difficulties ? C.difficulties[D.name] : null;
     return (P && P.strikes) || C.maxStrikes || 3;
@@ -868,7 +868,7 @@
       }
       sh.appendChild(mline([res ? STR.dailyResult(res) : STR.dailyLine, old && old.date ? STR.dailyOld(M.dateLabel(old.date)) : '']));
       var un = M.ironUnlocked(), isave = un ? M.modeSave('iron') : null, ib = M.readIron();
-      // w_one: no Normal a regra de One strike e a do jogo; a linha some (os recordes ficam guardados) e volta no Easy
+      // w_one: a regra de One strike e a do jogo nas duas dificuldades (wholeGame); a linha some nas duas (os recordes ficam guardados)
       // w_endless2: Endless nas duas dificuldades, logo depois da cidade do dia
       var esave = M.modeSave('endless'), eb = M.readEndless();
       var r3 = btn('crzm-row crzm-mendless', null, function () { launchMode('endless'); });
@@ -1045,7 +1045,10 @@
     }
     function pressNew() {
       var now = root.Date.now();
-      if (!newArmedAt || now - newArmedAt > NEW_ARM_MS) {
+      // w_ui55: the label and the window are one thing. Past 5 s with no frame yet (tab coming back, a heavy frame) the row still
+      // says 'Tap again': that tap starts the new game, as the row promised
+      var shown = !!newArmedAt && !!els.rNew && els.rNew.classList.contains('armed');
+      if (!newArmedAt || (now - newArmedAt > NEW_ARM_MS && !shown)) {
         newArmedAt = now; syncMenuRows();
         // nv8 1: o rotulo vermelho volta ao original quando a janela fecha (mesmo sem outro evento)
         try { root.setTimeout(function () { if (newArmedAt && root.Date.now() - newArmedAt >= NEW_ARM_MS) { newArmedAt = 0; syncMenuRows(); } }, NEW_ARM_MS + 50); } catch (e) {}

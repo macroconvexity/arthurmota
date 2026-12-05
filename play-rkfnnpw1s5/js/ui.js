@@ -634,7 +634,7 @@
     // w_medals: marcas do fim (uma frase do que o jogador fez, que o jogo confere), recordes no aparelho e o porque da vitoria
     marks: {
       days: function (n) { return 'All ' + n + ' days'; }, noRetry: 'No chapter replayed', clean: 'A chapter with no strike',
-      events: 'Every event prepared', kept: 'Kept a roll for later',
+      events: 'Every event prepared', kept: 'Used a kept roll',
       // w_bugs15: 'ready' = what the event's note asked for: a second road out (game, school), two lanes on the detour (roadwork), or the Boost it named on the day
       chEvents: function (p, n) { return 'Ready for ' + p + ' of ' + n + (n === 1 ? ' event' : ' events'); }, chClean: 'No strike this chapter'
     },
@@ -661,7 +661,7 @@
       if (t.fixed > 0) p.push('fixed ' + t.fixed + (t.fixed === 1 ? ' trouble spot' : ' trouble spots'));
       // w_fix8: com eventos que passaram sem preparo, a conta diz 'P of N' (a marca 'Every event prepared' fica apagada)
       var evN = t.events | 0;
-      if (t.prepared > 0) p.push('was ready for ' + t.prepared + (evN > t.prepared ? ' of ' + evN : '') + ((evN > t.prepared ? evN : t.prepared) === 1 ? ' event' : ' events'));
+      if (t.prepared > 0) p.push('were ready for ' + t.prepared + (evN > t.prepared ? ' of ' + evN : '') + ((evN > t.prepared ? evN : t.prepared) === 1 ? ' event' : ' events'));
       if (p.length) return 'You ' + p.join(' and ') + '.';
       return signs > 0 ? 'Your ' + signs + (signs === 1 ? ' sign kept' : ' signs kept') + ' the cars moving.' : '';
     },
@@ -2034,6 +2034,7 @@
     var infTimer = 0;         // ms restantes de influencia por toque
     var holding = false;
     var userMoved = false;    // a jogadora ja arrastou ou pinçou o mapa (some a dica de arrastar)
+    var camMoves = 0;         // w_ui55: gestos de camera da jogadora (pan, pinca), contados
     var roadFrom = null, ghost = null;
     var lastPhase = null, lastDay = -1, budgetCap = 0;
     var overWin = null, picked = false, newArmed = 0;
@@ -3019,7 +3020,7 @@
         if (sel !== 'road' || game.state.phase === 'plan') return false;
         say(STR.deny.phase); return true;
       },
-      pan: function (dx, dy) { userMoved = true; camFreeze = false; render.pan(dx, dy); },
+      pan: function (dx, dy) { userMoved = true; camMoves++; camFreeze = false; render.pan(dx, dy); },
       // dia 1, mao vazia: arrasto que comeca numa rua ou num ponto so mexia o mapa, calado (passeio humano
       // 2026-11-09). Diz como construir e pulsa o ladrilho da Rua, uma vez por dia
       panStart: function (x, y, node) {
@@ -3031,7 +3032,7 @@
         if (tiles.road) pulseEl(tiles.road.el);
         emitUI('roadPickHint', {});
       },
-      zoom: function (f, cx, cy) { userMoved = true; camFreeze = false; render.zoomAt(f, cx, cy); },
+      zoom: function (f, cx, cy) { userMoved = true; camMoves++; camFreeze = false; render.zoomAt(f, cx, cy); },
       tap: onTapAnswered,
       // lupa: arrasto de rua a partir de um ponto ambiguo so aproxima, ao soltar (ver magPlan)
       magAt: function (x, y) { return !tapInCamAnim && !!magPlan(x, y, true); },
@@ -4041,9 +4042,13 @@
       if (!L.length) return;
       var n = L[njDay.idx % L.length]; njDay.idx++;
       snd('select');
+      // w_ui55: the view before the chip's glide; closing the card without a piece brings it back (the next tap lands where it did)
+      var cv = render && render.camera;
+      chipView = cv ? { id: n.id, x: cv.x, y: cv.y, z: cv.zoom, moves: camMoves } : null;
       showJunction(n, true);
       // w_boost: the chip leads to the crossing's card (the signs, with the numbers); no card to show: the strip says what to do
       if (openChoice(game.state, n)) { emitUI('newJunctionTap', { id: n.id, count: L.length, from: 'plan', card: true }); return; }
+      chipView = null;
       say(STR.newJChipSay, 2600);
       emitUI('newJunctionTap', { id: n.id, count: L.length, from: 'plan' });
     });
@@ -7084,9 +7089,26 @@
       try { c = game.choiceFor(id); if (!c && wiPending(id)) c = game.choiceFor(id, true); } catch (e) { warnOnce('game.choiceFor', e); }
       return c;
     }
-    function choiceClose() {
-      if (!choiceOpen()) return;
+    // w_ui55 (w_tap2): the NEW chip glides the camera to its crossing and opens the card. Closed with nothing placed (Leave it, the
+    // backdrop, Escape: back = true), the view goes back to where it was before the chip, unless the player moved the map meanwhile.
+    // A piece placed keeps the camera (it never moves after the player builds); the card's road and feed lines move it themselves
+    var chipView = null;
+    function chipViewBack(id) {
+      var v = chipView; chipView = null;
+      if (!v || v.id !== id || v.moves !== camMoves || game.state.phase !== 'plan' || !render || !render.focus || !render.usable) return;
+      try {
+        var u = render.usable(), W = render.width || 0, H = render.height || 0;
+        if (!W || !H) return;
+        // focus(x, y, z) puts (x, y) in the middle of the usable area: the point that lands the camera back at (v.x, v.y)
+        var fx = v.x + (u.l + u.w * 0.5 - W * 0.5) / v.z, fy = v.y + (u.t + u.h * 0.5 - H * 0.5) / v.z;
+        camFree(function () { camByUser(function () { render.focus(fx, fy, v.z, !reducedMotion()); }); });
+      } catch (e) { warnOnce('render.focus', e); }
+    }
+    function choiceClose(back) {
+      if (!choiceOpen()) { chipView = null; return; }
+      var cid = scId;
       scEl.classList.add('gone'); modalReg().set(doc.body, 'choice', false); choiceClosedAt = nowMs();
+      if (back === true) chipViewBack(cid); else chipView = null;
       if (scHlEdge !== null && render && typeof render.highlightRoad === 'function') { try { render.highlightRoad(scHlEdge, 1); } catch (e) {} }
       scHlEdge = null; scId = null; scSig = ''; scFrom = null; scPick = null; scArm = null; scEvText = '';
     }
@@ -7410,13 +7432,13 @@
       // and the next tap on its tile disarmed it). The same piece on its own crossing keeps it in hand: that card says 'tap Leave it, then
       // tap the stop again' to move it
       var pk = scHelpPick ? scPick : null;
-      choiceClose(); snd('select');
+      choiceClose(true); snd('select');
       if (pk && sel === pk) setSel(null);
       emitUI('choiceLeave', { id: lid, left: left, drop: pk || null });
     });
     // o toque que abriu o cartao ainda manda o 'click' para o que ficou embaixo do dedo: nos primeiros ms ele nao age
-    on(scEl, 'click', function (e) { if (e && e.target === scEl && nowMs() - scAt >= SC_GHOST_MS) choiceClose(); });
-    on(doc, 'keydown', function (e) { if (e && e.key === 'Escape' && choiceOpen()) choiceClose(); });
+    on(scEl, 'click', function (e) { if (e && e.target === scEl && nowMs() - scAt >= SC_GHOST_MS) choiceClose(true); });
+    on(doc, 'keydown', function (e) { if (e && e.key === 'Escape' && choiceOpen()) choiceClose(true); });
     // por quadro: fecha se o plano acabou; as linhas se refazem quando o 'e se' em fatias termina ou os pontos mudam
     function choiceTick(s) {
       if (roadSug && (s.phase !== 'plan' || sel !== 'road' || (s.day | 0) !== roadSug.day)) roadSugClear();
