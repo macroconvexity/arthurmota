@@ -6,7 +6,7 @@
 // A pagina (index.html) busca este arquivo com cache:'no-store' ao abrir e ao voltar a aba,
 // le a VERSION e compara com a do SW ativo (mensagem 'version'): se mudou, pede update().
 // Fluxo completo e testes: dev/ios/REVIEW.md, secao "Atualizacao do app instalado".
-const VERSION = 'g-1a9568ff3f1c';
+const VERSION = 'g-4861925d33f6';
 const CACHE = 'cruzamento-' + VERSION;
 const ASSETS = [
   './',
@@ -28,7 +28,9 @@ const ASSETS = [
   'js/ui.js',
   'js/tutorial.js',
   'js/menu.js',
-  'js/main.js'
+  'js/playtest.js',
+  'js/main.js',
+  'tuning.json'
 ];
 
 self.addEventListener('install', (e) => {
@@ -60,8 +62,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // verificacao de versao (sw.js, version.txt) vai sempre a rede e nunca entra no cache
-  if (/\/(sw\.js|version\.txt)$/.test(url.pathname)) return;
+  // verificacao de versao (sw.js, version.txt) e os botoes do painel Tune (tuning.json, fora do hash da VERSION) vao sempre
+  // a rede e nunca entram no cache
+  if (/\/(sw\.js|version\.txt|tuning\.json)$/.test(url.pathname)) return;
   // so o cache desta VERSION: nunca mistura arquivo de uma versao com pagina de outra
   e.respondWith(
     caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }).then((hit) => {

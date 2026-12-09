@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "about": "Knobs of the Tune panel (?playtest=1). The value is never here: it is read from CRZ.CFG (js/config.js plus difficulty.js), so config.js stays the one source of truth. Each item: id = CFG key, label, min, max, step. Only keys the simulation reads every frame go here, so a slider changes the running day. Copy link puts the changed values in ?cfg=, which main.js applies before the game starts.",
+  "items": [
+    { "id": "patience", "label": "Patience (s to fill the ring)", "min": 8, "max": 40, "step": 1 },
+    { "id": "lockSeconds", "label": "Lock clock (s with full ring)", "min": 3, "max": 16, "step": 0.5 },
+    { "id": "speedFree", "label": "Car speed, free road", "min": 40, "max": 110, "step": 5 },
+    { "id": "speedSlow", "label": "Car speed, queue", "min": 10, "max": 50, "step": 2 },
+    { "id": "entryGap", "label": "Gap between entering cars (s)", "min": 0.2, "max": 1, "step": 0.05 },
+    { "id": "stressSmooth", "label": "Ring smoothing (s)", "min": 0.2, "max": 2, "step": 0.1 },
+    { "id": "graceUnlockSeconds", "label": "Free-day unlock (s)", "min": 1, "max": 10, "step": 0.5 }
+  ]
+}
