@@ -30,6 +30,23 @@ Plot.line($('c4'),{x,series:[{name:'Headline',y:X.map(r=>r.headline_mom==null?Na
 const rows=[...A.slice(-6),...F];
 $('pt').innerHTML='<tr><th>Month</th><th>Release</th><th class="n">Headline, monthly</th><th class="n">Core, monthly</th><th class="n">Headline, 12 months</th><th class="n">Core, 12 months</th><th></th></tr>'+rows.map(r=>`<tr${r.month===n.month?' class="total"':''}><td>${r.month===n.month?'<b>'+mn(r.month)+'</b>':mn(r.month)}</td><td class="d">${r.kind==='actual'?(r.release||''):dl(r.release)}</td><td class="n">${sg(r.headline_mom)}</td><td class="n">${sg(r.core_mom)}</td><td class="n">${f(r.headline_yoy)}</td><td class="n">${f(r.core_yoy)}</td><td class="t">${r.kind==='actual'?'official':'forecast'}</td></tr>`).join('');
 $('ptn').textContent='Monthly changes are seasonally adjusted, 12-month rates are not. The BLS published no index for October 2025, so the lines break there and the 12-month rate for October 2026 cannot be computed.';
+// ---- component tables: one column per month, the last official ones first
+const grid=(el,rows,lines,share,nxtm)=>{const head='<tr><th>Component</th><th class="n">Weight</th>'+rows.map(r=>`<th class="n">${ms(r.month)}<br><span class="t">${r.kind==='actual'?'official':'forecast'}</span></th>`).join('')+'</tr>';
+el.innerHTML=head+lines.map(([k,label,level,key,d])=>{const w=share&&share[k]!=null?f(share[k],1):'';const name=level?'&nbsp;'.repeat(3*level)+label:`<b>${label}</b>`;
+return `<tr><td style="white-space:nowrap">${name}</td><td class="n">${w}</td>`+rows.map(r=>{const v=r[key||k];const s=d?f(v,d):f(v,2);return `<td class="n">${r.month===nxtm?'<b>'+s+'</b>':s}</td>`}).join('')+'</tr>'}).join('')};
+if(m.weights&&F[0].shelter_mom!=null){const w={headline:100,...m.weights};
+grid($('it'),[...A.slice(-3),...F],[['headline','Headline',0,'headline_mom'],['food','Food',1,'food_mom'],['food_home','At home',2,'food_home_mom'],['food_away','Away from home',2,'food_away_mom'],
+['energy','Energy',1,'energy_mom'],['energy_commodities','Fuels',2,'energy_commodities_mom'],['gasoline','Gasoline',3,'gasoline_mom_sa'],['energy_services','Electricity and gas',2,'energy_services_mom'],
+['core','Core',0,'core_mom'],['core_goods','Core goods',1,'core_goods_mom'],['core_services','Core services',1,'core_services_mom'],['shelter','Shelter',2,'shelter_mom'],['services_ex_shelter','Services excluding shelter',2,'services_ex_shelter_mom'],
+['hy','Headline, 12 months',0,'headline_yoy'],['cy','Core, 12 months',0,'core_yoy']],w,n.month)}
+const p=m.pce;
+if(p){const x=p.next,PF=p.rows.filter(r=>r.kind==='forecast'),PA=p.rows.filter(r=>r.kind==='actual').slice(-3);
+$('pcs').textContent=`${mn(x.month)} PCE price index, to be released on ${dl(p.release)}. Last official month: ${mn(p.last_actual)}.`;
+$('pck').innerHTML=[[sg(x.head)+'%','Headline, monthly',`${sg(x.head_p10)} to ${sg(x.head_p90)}`],[sg(x.core)+'%','Core, monthly',`${sg(x.core_p10)} to ${sg(x.core_p90)}`],[pct(x.head_yoy),'Headline, 12 months',''],[pct(x.core_yoy),'Core, 12 months','']].map(v=>`<div><b>${v[0]}</b>${v[1]}${v[2]?'<br><span class="t">80% range '+v[2]+'</span>':''}</div>`).join('');
+grid($('pct'),[...PA,...PF],[['head','Headline',0],['food','Food bought for home',1],['egoods','Gasoline and other fuels',1],['eserv','Electricity and gas',1],['core','Core',0],['cgoods','Core goods',1],['housing','Housing',1],['super','Services excluding energy and housing',1],['head_yoy','Headline, 12 months',0],['core_yoy','Core, 12 months',0]],{head:100,...p.shares,core:p.shares.cgoods+p.shares.housing+p.shares.super},x.month);
+const q=p.q4,u=p.q4_usual_gap,ys=Object.keys(q);
+$('pcn').innerHTML=ys.length?'<b>Fourth quarter over fourth quarter.</b> '+ys.map(y=>`${y}: headline ${pct(q[y].head,1)}, core ${pct(q[y].core,1)}`).join('. ')+'.'+(u&&u[ys[ys.length-1]]?` <b>How much rides on the gap to CPI.</b> The path keeps last year's gap between PCE and CPI. At the ten-year average gap, core would be ${pct(u[ys[ys.length-1]].core,1)} in ${ys[ys.length-1]}.`:''):'';}
+else $('pcs').textContent='The PCE table appears after the next daily run.';
 const cal=m.calendar.filter(c=>c[0]>=m.last_actual),sched=new Set(m.calendar.map(c=>c[0]));
 $('cl').innerHTML='<tr><th>Reference month</th><th>Release date</th><th class="n">Headline, monthly</th><th class="n">Core, monthly</th></tr>'+[...cal.map(c=>({k:c[0],d:c[1]})),...F.filter(r=>!sched.has(r.month)).slice(0,4).map(r=>({k:r.month,d:null}))].map(c=>{const r=P.find(q=>q.month===c.k)||{};return `<tr><td>${mn(c.k)}</td><td>${c.d?dl(c.d):'<span class="t">not yet scheduled by the BLS</span>'}</td><td class="n">${sg(r.headline_mom)}${r.kind==='actual'?' <span class="t">official</span>':''}</td><td class="n">${sg(r.core_mom)}</td></tr>`}).join('');
 const sc=m.scored;
