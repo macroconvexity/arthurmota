@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-16T23:58:00Z",
- "slot": "manual",
- "as_of_ny": "2026-12-16 18:56",
- "last_close": "2026-12-15",
+ "updated": "2026-12-17T13:07:46Z",
+ "slot": "open",
+ "as_of_ny": "2026-12-17 08:06",
+ "last_close": "2026-12-16",
  "live_since": "2026-10-07",
  "in_sample": true,
  "positions": [
@@ -11,13 +11,13 @@
    "name": "State Street Health Care Select Sector SPDR ETF",
    "lev": 1,
    "w": 0.333589,
-   "w_target": 0.297807,
+   "w_target": 0.301993,
    "px": 176.34,
-   "chg_pct": 0.256,
+   "chg_pct": 0.0,
    "since": "2026-12-07",
    "pnl_pct": -5.368,
    "locked": false,
-   "band_pct": 4.162,
+   "band_pct": 3.926,
    "breach": false
   },
   {
@@ -25,13 +25,13 @@
    "name": "iShares Biotechnology ETF",
    "lev": 1,
    "w": 0.25143,
-   "w_target": 0.252892,
+   "w_target": 0.250822,
    "px": 217.78,
-   "chg_pct": 1.288,
+   "chg_pct": 0.0,
    "since": "2026-11-09",
    "pnl_pct": -0.502,
    "locked": false,
-   "band_pct": 5.007,
+   "band_pct": 4.829,
    "breach": false
   },
   {
@@ -39,13 +39,13 @@
    "name": "State Street SPDR S&P Biotech ETF",
    "lev": 1,
    "w": 0.165199,
-   "w_target": 0.197732,
+   "w_target": 0.19557,
    "px": 156.5,
-   "chg_pct": 0.961,
+   "chg_pct": 0.0,
    "since": "2026-12-10",
    "pnl_pct": -1.691,
    "locked": false,
-   "band_pct": 6.453,
+   "band_pct": 6.24,
    "breach": false
   },
   {
@@ -53,13 +53,13 @@
    "name": "Direxion Daily Healthcare Bull 3X ETF",
    "lev": 3,
    "w": 0.100466,
-   "w_target": 0.09967,
+   "w_target": 0.100948,
    "px": 141.04,
-   "chg_pct": 0.693,
+   "chg_pct": 0.0,
    "since": "2026-10-15",
    "pnl_pct": -12.095,
    "locked": false,
-   "band_pct": 11.786,
+   "band_pct": 11.131,
    "breach": false
   },
   {
@@ -67,13 +67,13 @@
    "name": "Direxion Energy Bull 2X ETF",
    "lev": 2,
    "w": 0.095639,
-   "w_target": 0.085431,
+   "w_target": 0.084966,
    "px": 83.56,
-   "chg_pct": 0.638,
+   "chg_pct": 0.0,
    "since": "2026-10-09",
    "pnl_pct": -17.93,
    "locked": false,
-   "band_pct": 13.079,
+   "band_pct": 12.578,
    "breach": false
   },
   {
@@ -81,13 +81,13 @@
    "name": "Direxion Daily S&P Biotech Bull 3X ETF",
    "lev": 3,
    "w": 0.053677,
-   "w_target": 0.066468,
+   "w_target": 0.065702,
    "px": 232.3,
-   "chg_pct": 2.984,
+   "chg_pct": 0.0,
    "since": "2026-11-25",
    "pnl_pct": -1.883,
    "locked": false,
-   "band_pct": 16.141,
+   "band_pct": 15.618,
    "breach": false
   }
  ],
@@ -105,22 +105,22 @@
     "label": "Since 2012",
     "start": "2012-01-03",
     "end": "2026-12-16",
-    "sys_cagr": 0.18525,
+    "sys_cagr": 0.185043,
     "spy_cagr": 0.141004,
-    "sys_maxdd": -0.523478,
+    "sys_maxdd": -0.524715,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.5933,
+    "sys_sharpe": 0.5928,
     "spy_sharpe": 0.7756
    },
    {
     "label": "2012 to 2022-09",
     "start": "2012-01-03",
     "end": "2022-09-30",
-    "sys_cagr": 0.138351,
+    "sys_cagr": 0.138075,
     "spy_cagr": 0.123395,
-    "sys_maxdd": -0.523478,
+    "sys_maxdd": -0.524715,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.5269,
+    "sys_sharpe": 0.5262,
     "spy_sharpe": 0.7402
    },
    {
@@ -149,13 +149,13 @@
   "yearly": [
    {
     "year": 2012,
-    "sys": 0.107252,
+    "sys": 0.107253,
     "spy": 0.159904
    },
    {
     "year": 2013,
-    "sys": 1.021608,
-    "spy": 0.323077
+    "sys": 1.021607,
+    "spy": 0.323078
    },
    {
     "year": 2014,
@@ -164,7 +164,7 @@
    },
    {
     "year": 2015,
-    "sys": -0.349608,
+    "sys": -0.349609,
     "spy": 0.012343
    },
    {
@@ -174,7 +174,7 @@
    },
    {
     "year": 2017,
-    "sys": 0.60755,
+    "sys": 0.607551,
     "spy": 0.217054
    },
    {
@@ -184,12 +184,12 @@
    },
    {
     "year": 2019,
-    "sys": 0.15652,
+    "sys": 0.153517,
     "spy": 0.312239
    },
    {
     "year": 2020,
-    "sys": 0.430773,
+    "sys": 0.430774,
     "spy": 0.183316
    },
    {
@@ -199,7 +199,7 @@
    },
    {
     "year": 2022,
-    "sys": -0.159503,
+    "sys": -0.159504,
     "spy": -0.181754
    },
    {
@@ -1750,6 +1750,11 @@
   },
   {
    "date": "2026-12-16",
+   "slot": "open",
+   "orders": []
+  },
+  {
+   "date": "2026-12-17",
    "slot": "open",
    "orders": []
   }
