@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-24 13:07 UTC",
+ "updated": "2026-12-24 15:06 UTC",
  "started": "2026-10-08",
  "through": "2026-10-14",
  "nav": [
   {
    "date": "2026-10-08",
-   "book": 0.679974,
+   "book": 0.684155,
    "model": 0.951334,
    "spy": 0.995767
   },
@@ -151,7 +151,7 @@
    "name": "ProShares UltraPro QQQ",
    "side": "sell",
    "price": 80.6601,
-   "w": 0.2521
+   "w": 0.2506
   },
   {
    "date": "2026-10-09",
@@ -159,7 +159,7 @@
    "name": "Direxion Energy Bull 2X ETF",
    "side": "buy",
    "price": 114.2699,
-   "w": 0.2525
+   "w": 0.251
   },
   {
    "date": "2026-10-08",
