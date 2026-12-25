@@ -1207,6 +1207,110 @@
       }
     }
     var sgUse = true;   // r._signShift(false): so para capturas de comparacao (desliga o recuo no sinal)
+    // w_preview (CFG.preview): the piece drawn at a crossing before it goes down (ov.preview from ui.js; game.previewOf for the bars and the
+    // Yield's road that keeps going). Only the existing marks: the Stop octagon, the pointed Yield triangle, the light's green and red ticks,
+    // the roundabout sign with its circle, the Two lanes strip. pvDbg: what the last frame drew (tests)
+    var PVC = {}, pvDbg = { id: null, edge: null, tool: null, marks: 0, bars: 0, after: 0, phase: -1, main: 0 };
+    function pvMouths(w, n) {   // [{e, ux, uy, len (px of world), key}] of the roads that bring cars into n
+      var out = [], ids = n.edges || [];
+      for (var i = 0; i < ids.length; i++) {
+        var e = w.edges[ids[i] && typeof ids[i] === 'object' ? ids[i].id : ids[i]]; if (!e) continue;
+        var o = w.nodes[e.a === n.id ? e.b : e.a]; if (!o) continue;
+        var dx = o.x - n.x, dy = o.y - n.y, L = Math.sqrt(dx * dx + dy * dy); if (!(L > 0.01)) continue;
+        out.push({ e: e, ux: dx / L, uy: dy / L, len: L, key: axisKeyOf(w.nodes, e, n), arr: arrives(e, n.id) });
+      }
+      return out;
+    }
+    function drawPreview(P, w, z, ox, oy, ps, roadW, w3, now) {
+      PVC = CFG.preview || {};
+      pvDbg.id = P.id; pvDbg.edge = P.edge; pvDbg.tool = P.tool; pvDbg.marks = 0; pvDbg.bars = 0; pvDbg.after = 0; pvDbg.phase = -1; pvDbg.main = 0;
+      var i, m, x, y, t0, t1, hw;
+      if (P.tool === 'upgrade') {
+        var e = w.edges[P.edge], a = e && w.nodes[e.a], b = e && w.nodes[e.b]; if (!a || !b) return;
+        var ax = a.x * z + ox, ay = a.y * z + oy, bx = b.x * z + ox, by = b.y * z + oy, dx = bx - ax, dy = by - ay, L = Math.sqrt(dx * dx + dy * dy);
+        if (!(L > 1)) return;
+        laneFit(L); hw = LN.hw > 0 ? LN.hw : roadW * 2;
+        var ux = dx / L, uy = dy / L, ca = a.tool ? ps * 0.5 + 1 : hw * 0.5 + 1, cb = b.tool ? ps * 0.5 + 1 : hw * 0.5 + 1;
+        if (ca + cb >= L - 1) { ca = cb = 0; }
+        var x0 = ax + ux * ca, y0 = ay + uy * ca, x1 = bx - ux * cb, y1 = by - uy * cb, px = -uy * hw, py = ux * hw;
+        ctx.beginPath(); ctx.moveTo(x0 + px, y0 + py); ctx.lineTo(x1 + px, y1 + py); ctx.lineTo(x1 - px, y1 - py); ctx.lineTo(x0 - px, y0 - py); ctx.closePath();
+        ctx.fillStyle = LANE_FILL; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x0 + px, y0 + py); ctx.lineTo(x1 + px, y1 + py); ctx.moveTo(x0 - px, y0 - py); ctx.lineTo(x1 - px, y1 - py);
+        ctx.strokeStyle = C.ink; ctx.lineWidth = roadW; ctx.lineCap = 'butt'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.setLineDash(DASH_LANE); ctx.lineWidth = w3 || 1; ctx.stroke(); ctx.setLineDash(DASH_NONE); ctx.lineCap = 'round';
+        pvDbg.marks = 1;
+        return;
+      }
+      var n = w.nodes[P.id]; if (!n) return;
+      var cx = n.x * z + ox, cy = n.y * z + oy, M = pvMouths(w, n), info = P.info || null, lim;
+      // the crossing's own sign goes under a page-colour disc: the preview is what would be there
+      if (n.tool) { ctx.beginPath(); circle(cx, cy, ps * 0.62); ctx.fillStyle = C.bg; ctx.fill(); }
+      if (P.tool === 'yield') {
+        var mk = -1;
+        if (info && info.main != null) for (i = 0; i < M.length; i++) if (M[i].e.id === info.main) mk = M[i].key;
+        if (mk < 0 && M.length) mk = M[0].key;
+        // the road that keeps going: drawn bold through the crossing
+        ctx.beginPath();
+        for (i = 0; i < M.length; i++) {
+          m = M[i]; if (m.key !== mk) continue;
+          lim = Math.min(m.len * z * 0.5, ps * 2.6);
+          ctx.moveTo(cx, cy); ctx.lineTo(cx + m.ux * lim, cy + m.uy * lim); pvDbg.main++;
+        }
+        ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(roadW * 2.4, 5); ctx.lineCap = 'round'; ctx.stroke();
+        for (i = 0; i < M.length; i++) { m = M[i]; if (m.key === mk || !m.arr) continue; drawPicto('yield', cx + m.ux * ps * YP.at, cy + m.uy * ps * YP.at, ps * YP.s, 0); pvDbg.marks++; }
+      } else if (P.tool === 'stop') {
+        for (i = 0; i < M.length; i++) { m = M[i]; if (!m.arr) continue; drawPicto('stop', cx + m.ux * ps * YP.at, cy + m.uy * ps * YP.at, ps * YP.s * 0.85, 0); pvDbg.marks++; }
+      } else if (P.tool === 'light') {
+        // the two phases take turns, as the light will: green thick ticks on the roads that go, thin red on the rest
+        var keys = [], g, ph;
+        for (i = 0; i < M.length; i++) if (M[i].arr && keys.indexOf(M[i].key) < 0) keys.push(M[i].key);
+        keys.sort(function (p, q) { return p - q; });
+        ph = keys.length ? Math.floor((reduceMotion ? 0 : now) / (PVC.flipMs > 0 ? PVC.flipMs : 900)) % keys.length : 0;
+        pvDbg.phase = ph;
+        for (var pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          for (i = 0; i < M.length; i++) {
+            m = M[i]; if (!m.arr) continue;
+            g = keys.indexOf(m.key); if ((g === ph) !== (pass === 0)) continue;
+            lim = m.len * z * 0.5; t0 = ps * 0.55 + 2; t1 = Math.min(t0 + 26, Math.max(t0, lim));
+            ctx.moveTo(cx + m.ux * t0, cy + m.uy * t0); ctx.lineTo(cx + m.ux * t1, cy + m.uy * t1); pvDbg.marks++;
+          }
+          ctx.strokeStyle = pass === 0 ? C.green : C.red; ctx.lineWidth = pass === 0 ? 5 : 2.2; ctx.lineCap = 'butt'; ctx.stroke();
+        }
+        ctx.lineCap = 'round';
+        drawPicto('light', cx, cy, ps, ph);
+      } else if (P.tool === 'round') {
+        ctx.beginPath(); circle(cx, cy, ps * 1.05); ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(3, roadW * 1.6); ctx.stroke();
+        drawPicto('round', cx, cy, ps, 0); pvDbg.marks = 1;
+      }
+      // yesterday's longest wait on each road: a short bar beside the road at its mouth. The outline is yesterday; the red fill inside it
+      // is the same road with this piece in the replay (CFG.preview.after). A full bar is fullS seconds or more
+      if (PVC.bars !== false && info && info.cur) {
+        var full = PVC.fullS > 0 ? PVC.fullS : 24, Lmax = ps * 2.2, side = roadW * 0.5 + ps * 0.78, bw = Math.max(5, ps * 0.24), byE = {}, j;
+        for (j = 0; j < info.cur.length; j++) byE[info.cur[j][0]] = { c: info.cur[j][1], a: null };
+        if (PVC.after !== false && info.alt) for (j = 0; j < info.alt.length; j++) if (byE[info.alt[j][0]]) byE[info.alt[j][0]].a = info.alt[j][1];
+        for (var lay = 0; lay < 2; lay++) {
+          ctx.beginPath();
+          for (i = 0; i < M.length; i++) {
+            m = M[i]; var q = byE[m.e.id]; if (!q) continue;
+            var v = lay === 0 ? q.c : q.a; if (v === null || v === undefined) continue;
+            lim = Math.max(ps * 0.7 + 4, m.len * z - ps * 0.9);   // never past the next crossing's own marks
+            var len = Math.min(1, Math.max(0, v) / full) * Math.min(Lmax, lim - ps * 0.7); if (v > 0.5 && len < 3) len = 3;
+            if (lay === 0 && len < 3) len = 3;   // a calm road keeps a stub: the outline says 'no wait here'
+            if (!(len > 0)) continue;
+            t0 = ps * 0.7; t1 = t0 + len;
+            x = -m.uy * side; y = m.ux * side;   // the right-hand side of the road as it leaves the crossing
+            var hx = -m.uy * bw * 0.5, hy = m.ux * bw * 0.5, ax0 = cx + m.ux * t0 + x, ay0 = cy + m.uy * t0 + y, ax1 = cx + m.ux * t1 + x, ay1 = cy + m.uy * t1 + y;
+            ctx.moveTo(ax0 - hx, ay0 - hy); ctx.lineTo(ax1 - hx, ay1 - hy); ctx.lineTo(ax1 + hx, ay1 + hy); ctx.lineTo(ax0 + hx, ay0 + hy); ctx.closePath();
+            if (lay === 0) pvDbg.bars++; else pvDbg.after++;
+          }
+          if (lay === 0) { ctx.fillStyle = C.bg; ctx.fill(); ctx.strokeStyle = C.red; ctx.lineWidth = 1.5; ctx.lineJoin = 'miter'; ctx.stroke(); ctx.lineJoin = 'round'; }
+          else { ctx.fillStyle = C.red; ctx.fill(); }
+        }
+      }
+      ctx.beginPath(); circle(cx, cy, ps * (P.tool === 'round' ? 1.05 : 0.5) + 8); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    r._preview = function () { var o = {}; for (var q in pvDbg) o[q] = pvDbg[q]; return o; };   // so para testes
     function signShift(s) { var t = (s - (SG.len - SG.R)) / SG.R; return t <= 0 ? 0 : SG.d * (t >= 1 ? 1 : t); }
     function portalJunction(n) { return !!(n && n.portal && n.edges && n.edges.length >= 3); }
     // relogio da trava (so leitura): o sim trava o no depois de CFG.lockSeconds de jogo com o estresse cru >= 1
@@ -2494,6 +2598,9 @@
         if (dk) { ctx.save(); ctx.globalAlpha = 0.3; drawPicto('light', tx2, ty2, ps * sc, 0); ctx.restore(); }
         else { var ypD = n.tool === 'yield' ? ypInfo(n) : null; if (ypD) ypDraw(w, n, tx2, ty2, ps * sc, ypD); else drawPicto(n.tool, tx2, ty2, ps * sc, n.lightPhase); }
       }
+      // w_preview: the piece in hand drawn at the tapped crossing (only in the plan, only with the switch on)
+      var pvO = ov.preview;
+      if (pvO && CFG.preview && CFG.preview.on && phase === 'plan') { drawPreview(pvO, w, z, ox, oy, ps, roadW, w3, now); if (pvO.tool === 'light') frameAnim = true; }
 
       // rotulos das marcas de evento: depois dos pictogramas (um Stop nao cobre a frase), com contorno da cor do fundo
       if (evBox.length) {

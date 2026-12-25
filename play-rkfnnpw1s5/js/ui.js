@@ -611,6 +611,8 @@
     roadOne: 'Road built. Tap Road for another one.',
     // toque com lupa: cidade longe e dois alvos sob o dedo; o toque so aproxima (frase uma vez por partida)
     magZoom: 'Zoomed in. Tap again to pick.',
+    // w_preview (CFG.preview): the first tap with a piece in hand draws it on the map; the second tap places it
+    preview: { again: function (t) { return 'This is what a ' + t + ' does here. Tap again to choose it.'; }, lanes: 'This is the road with two lanes. Tap it again to widen it.' },
     swapUndoAria: 'Undo the swap',
     yieldBusy: function (a, b) { return 'Busy crossing: a ' + a + (b ? ' or a ' + b : '') + ' may clear more cars.'; },
     lostRow: function (n) { return 'Lost cars: ' + n; },
@@ -2942,7 +2944,7 @@
         try { if (render.stop) render.stop(); } catch (e) { warnOnce('render.stop', e); }
       }
       var o = ov(); if (o) { o.hoverTool = id; if (id && !holding) { o.showInfluence = null; infTimer = 0; } }
-      if (id !== prev) lightArm = null;
+      if (id !== prev) { lightArm = null; pvClear(); }
       pairFirst = null; pairArm = null; pairRep = null; hidePairChip(); endSwapAsk(id !== prev ? 'tool' : null); syncSelectedNode();
       if (hint && hint.toolId === id) hint.tile = false;
     }
@@ -4294,9 +4296,47 @@
       var idle = CFG.sheetIdleMs | 0, t = nowMs();
       return !!sel || t - lastMapTapAt < idle || t - rawTouchAt < idle || t - choiceClosedAt < idle;
     }
+    // w_preview (CFG.preview): the piece drawn on the map before it goes down. pv = { id (crossing) | edge (Two lanes), tool, day }. The first
+    // tap with the piece in hand sets it (and the strip says to tap again), the second tap on the same spot places it the way it does today;
+    // any other tap, a new tool or a new day drops it. Off: pv stays null and nothing here runs
+    var pv = null;
+    function pvOn() { return !!(CFG.preview && CFG.preview.on); }
+    // the strip's 'Tap again to choose it' goes with the drawing: left up after the piece is down, a third tap would pick it up again
+    function pvClear() {
+      if (!pv) return;
+      var t = pv.say; pv = null; var o = ov(); if (o) o.preview = null;
+      if (sayLater && sayLater.t === t) sayLater = null;
+      if (sayEl.textContent === t) { sayUntil = 0; sayEl.classList.remove('show'); sayEl.textContent = ''; }
+    }
+    function pvSame(p, s) { return !!(p && p.day === (s.day | 0)); }
+    function pvWant(n, tool, s, askN) {
+      if (!pvOn() || s.phase !== 'plan' || !n || degOf(n) < 3 || n.tool === tool || tool === 'cross') return false;
+      if (askN || tutorScript() || modal() || choiceOpen()) return false;
+      if (swapAsk && swapAsk.id === n.id) return false;
+      if (tool === 'light' && lightArm && nowMs() < lightArm.until) return false;
+      return pvPays(n, tool, s);
+    }
+    // w_pvon: no preview of a piece the next tap could not put there (no points for it, every light in use): the first tap answers as before
+    function pvPays(n, tool, s) {
+      var inf = null, i, lc;
+      for (i = 0; s.tools && i < s.tools.length; i++) if (s.tools[i].id === tool) inf = s.tools[i];
+      if (inf && inf.hand > 0) return true;
+      if (tool === 'light' && typeof game.lightCap === 'function') { lc = game.lightCap(); if (lc && !(lc.hand > 0) && isFinite(lc.cap) && lc.used >= lc.cap) return false; }
+      return toolCost(tool) <= (s.budget | 0);
+    }
+    function pvShow(p, x, y, s) {
+      var info = null;
+      if (p.id != null) { try { info = typeof game.previewOf === 'function' ? game.previewOf(p.id, p.tool) : null; } catch (e) { warnOnce('game.previewOf', e); } }
+      p.day = s.day | 0; p.info = info; p.at = nowMs(); pv = p;
+      var o = ov(); if (o) o.preview = { id: p.id, edge: p.edge, tool: p.tool, info: info, at: p.at };
+      snd('select'); sayUntil = 0;
+      p.say = p.tool === 'upgrade' ? STR.preview.lanes : STR.preview.again(STR.tools[p.tool] || p.tool); say(p.say, 4000);
+      emitUI('preview', { id: p.id, edge: p.edge, tool: p.tool, bars: !!(info && info.cur) });
+    }
     function onTap(sx, sy) {
       var s = game.state;
       lastMapTapAt = nowMs();
+      var pv0 = pv; pvClear();
       // camera andando por pedido da jogadora (lupa, enquadrar, chip; CAM_MS = 450 ms no render) quando o dedo desceu:
       // o toque seria resolvido contra um mapa em movimento e podia pegar o no errado. Ignora sem acao, aviso,
       // som nem carga. Movimento automatico (inicio da corrida, abertura do plano) nao chega aqui: o render o para
@@ -4341,6 +4381,7 @@
         // de um no de 3+ ruas, o toque e nele (antes respondia 'Stops, yields and lights need a crossing')
         if (!askN && (!n || (!n.portal && (n.edges ? n.edges.length : 0) < (sel === 'cross' ? 2 : 3)))) n = nearJunction(sx, sy) || n;
         if (!n) { if (render.pickEdge(sx, sy)) snd('deny'); say(STR.deny.notJunction); var wp0 = render.toWorld ? render.toWorld(sx, sy) : { x: sx, y: sy }; pulseValid(sel, wp0.x, wp0.y); return; }
+        if (pvWant(n, sel, s, askN) && !(pvSame(pv0, s) && pv0.id === n.id && pv0.tool === sel)) { pvShow({ id: n.id, tool: sel }, n.x, n.y, s); return; }
         newCmp = null;
         if (!placeGate(n, sel, s)) {
           placeNodeTool(n, sel, s);
@@ -4371,6 +4412,7 @@
       if (sel === 'upgrade') {
         pk = render.pickEdge(sx, sy); if (!pk) { say(STR.deny.emptyRoad); return; }
         p = edgePoint(pk);
+        if (pvOn() && (pk.edge.lanes || 1) < 2 && pvPays(null, 'upgrade', s) && !tutorScript() && !modal() && !(pvSame(pv0, s) && pv0.edge === pk.edge.id && pv0.tool === 'upgrade')) { pvShow({ edge: pk.edge.id, tool: 'upgrade' }, p.x, p.y, s); return; }
         if ((pk.edge.lanes || 1) >= 2 && typeof game.downgradeRoad === 'function') {
           var dr = game.downgradeRoad(pk.edge.id);
           if (dr && dr.ok) { snd('select'); addPulse(p.x, p.y); say(STR.upgradePicked, 4000); emitUI('upgradePicked', { id: pk.edge.id }); }
@@ -4850,6 +4892,7 @@
       if (w !== playWait) { playWait = w; playBtn.classList.toggle('crz-guard', w); }
     }
     function startDayNow(s) {
+      pvClear();
         playBtn.classList.remove('crz-ask');
         setSel(null); clearGhost();
         hint = null;

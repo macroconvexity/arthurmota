@@ -2757,6 +2757,31 @@
       return { ok: true, id: n.id, main: next.slice(), last: k + 1 >= ax.axes.length };
     };
     g.yieldAxes = function (nodeId) { return ypOn() && typeof world.yieldAxes === 'function' ? world.yieldAxes(+nodeId) : null; };
+    // w_preview (CFG.preview): what the map draws before a piece goes down. Read only. { cur: [[road, wait, cars]] yesterday's replay with
+    // today's piece (only roads still at the crossing), alt: the same with this piece (null when the replay has none), main: the road that
+    // would keep going under a Yield (the placeTool rule: the axis that brought the most cars, else the busiest-looking axis) }. null with
+    // the switch off or without a crossing
+    g.previewOf = function (nodeId, tool) {
+      if (!(CFG.preview && CFG.preview.on)) return null;
+      var id = +nodeId, n = world.nodes[id]; if (!n || !n.edges || n.edges.length < 3) return null;
+      var r = null; try { r = wiCached(id); } catch (e) { r = null; }
+      var at = {}, j; for (j = 0; j < n.edges.length; j++) at[idOf(n.edges[j])] = 1;
+      function keep(a) { if (!a || !a.length) return null; var o = []; for (var q = 0; q < a.length; q++) if (at[a[q][0]]) o.push([a[q][0], a[q][1] || 0, a[q][2] || 0]); return o.length ? o : null; }
+      var stale = !!(r && r.roads && r.roads !== roadsAt(world, id));
+      var cur = r && !stale && r.cur ? keep(r.cur.a) : null;
+      var alt = r && !stale && tool && (tool === r.tool ? r.cur : own(r.alt, tool) ? r.alt[tool] : null);
+      alt = alt ? keep(alt.a) : null;
+      var main = null;
+      if (tool === 'yield') {
+        var tot = {}, first = {}, cnt = {}, best = -1, bc = 0, k, e;
+        for (j = 0; j < n.edges.length; j++) { e = idOf(n.edges[j]); k = ypAxis(world, id, e); if (k < 0) continue; cnt[k] = (cnt[k] || 0) + 1; if (first[k] === undefined) first[k] = e; }
+        for (j = 0; cur && j < cur.length; j++) { k = ypAxis(world, id, cur[j][0]); if (k >= 0) tot[k] = (tot[k] || 0) + cur[j][2]; }
+        for (k in tot) if (tot[k] > bc) { bc = tot[k]; best = +k; }
+        if (best < 0) for (k in cnt) if (cnt[k] > bc) { bc = cnt[k]; best = +k; }
+        main = best >= 0 ? first[best] : null;
+      }
+      return { cur: cur, alt: alt, main: main };
+    };
     g.removeTool = function (nodeId) {
       if (!needPlan()) return fail('phase');
       var n = getNode(nodeId);

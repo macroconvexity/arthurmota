@@ -177,6 +177,13 @@
     // w_fix17 (cego 17, s058): mark = the triangle at the mouth of each waiting road (render.js): at = its centre along the road, s = its
     // size, both x the pictogram size. 1.05/0.7 could not be read at the default zoom on 390x844 (web/dev/review/w_fix17)
     yieldPoint: { on: true, sideMax: 6, sameBelow: 4, mark: { at: 1.5, s: 1.0 } },
+    // w_preview (on since 2026-12-24, owner): with a crossing piece (or Two lanes) in hand, the first tap on a crossing (a road for Two lanes)
+    // draws on the map what that piece does there, before it is placed; a second tap on the same spot places it as today (gate, card, cost).
+    // Stop: a sign at every mouth. Yield: the sign at each road that waits, the road that keeps going drawn bright. Traffic light: the two
+    // phases' roads alternate green and red. Roundabout: the circle. Two lanes: the doubled road. bars: at each mouth a short bar = the longest
+    // wait on that road in yesterday's replay (game.whatIf, the per-road number r.cur.a already holds); after: a solid bar on top = the same
+    // road with this piece in the replay (r.alt). fullS: seconds of a full bar. off = today's game (nothing of this runs)
+    preview: { on: true, bars: true, after: true, fullS: 24, flipMs: 900 },
 
     // regras de cruzamento (segundos). Dono da implementacao: sim.js
     junction: {
