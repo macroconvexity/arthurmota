@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-24T22:43:51Z",
- "slot": "manual",
- "as_of_ny": "2026-12-24 17:42",
- "last_close": "2026-12-23",
+ "updated": "2026-12-28T13:08:03Z",
+ "slot": "open",
+ "as_of_ny": "2026-12-28 08:06",
+ "last_close": "2026-12-24",
  "live_since": "2026-10-07",
  "in_sample": true,
  "positions": [
@@ -10,151 +10,94 @@
    "t": "SCHD",
    "name": "Schwab US Dividend Equity ETF",
    "lev": 1,
-   "w": 0.299266,
-   "w_target": 0.300386,
+   "w": 0.299237,
+   "w_target": 0.30686,
    "px": 34.82,
-   "chg_pct": 0.898,
+   "chg_pct": 0.0,
    "since": "2026-12-24",
-   "pnl_pct": 0.63,
-   "locked": true,
-   "band_pct": 3.06,
+   "pnl_pct": 0.616,
+   "locked": false,
+   "band_pct": 2.888,
    "breach": false
   },
   {
    "t": "IBB",
    "name": "iShares Biotechnology ETF",
    "lev": 1,
-   "w": 0.231959,
-   "w_target": 0.234029,
+   "w": 0.231965,
+   "w_target": 0.233052,
    "px": 222.03,
-   "chg_pct": 0.253,
+   "chg_pct": 0.0,
    "since": "2026-11-09",
    "pnl_pct": 1.424,
    "locked": false,
-   "band_pct": 4.181,
+   "band_pct": 4.048,
    "breach": false
   },
   {
    "t": "XLE",
    "name": "State Street Energy Select Sector SPDR ETF",
    "lev": 1,
-   "w": 0.162233,
-   "w_target": 0.162321,
+   "w": 0.162241,
+   "w_target": 0.161863,
    "px": 62.08,
-   "chg_pct": 0.877,
+   "chg_pct": 0.0,
    "since": "2026-12-21",
    "pnl_pct": 3.55,
    "locked": false,
-   "band_pct": 5.53,
+   "band_pct": 5.347,
    "breach": false
   },
   {
    "t": "DRN",
    "name": "Direxion Daily Real Estate Bull 3X ETF",
    "lev": 3,
-   "w": 0.121529,
-   "w_target": 0.119244,
+   "w": 0.121534,
+   "w_target": 0.113995,
    "px": 11.01,
-   "chg_pct": 3.575,
+   "chg_pct": 0.0,
    "since": "2026-12-24",
    "pnl_pct": 2.942,
-   "locked": true,
-   "band_pct": 7.69,
+   "locked": false,
+   "band_pct": 7.756,
    "breach": false
   },
   {
    "t": "CURE",
    "name": "Direxion Daily Healthcare Bull 3X ETF",
    "lev": 3,
-   "w": 0.105491,
-   "w_target": 0.105144,
+   "w": 0.105496,
+   "w_target": 0.105545,
    "px": 154.97,
-   "chg_pct": 2.663,
+   "chg_pct": 0.0,
    "since": "2026-10-15",
    "pnl_pct": -2.911,
    "locked": false,
-   "band_pct": 8.634,
+   "band_pct": 8.292,
    "breach": false
   },
   {
    "t": "ERX",
    "name": "Direxion Energy Bull 2X ETF",
    "lev": 2,
-   "w": 0.079524,
-   "w_target": 0.078876,
+   "w": 0.079527,
+   "w_target": 0.078685,
    "px": 99.54,
-   "chg_pct": 1.551,
+   "chg_pct": 0.0,
    "since": "2026-10-09",
    "pnl_pct": -2.235,
    "locked": false,
-   "band_pct": 10.947,
+   "band_pct": 10.58,
    "breach": false
   }
  ],
- "orders": [
-  {
-   "t": "XLV",
-   "name": "State Street Health Care Select Sector SPDR ETF",
-   "side": "sell",
-   "w_from": 0.319438,
-   "w_to": 0.0
-  },
-  {
-   "t": "SCHD",
-   "name": "Schwab US Dividend Equity ETF",
-   "side": "buy",
-   "w_from": 0.0,
-   "w_to": 0.300317
-  },
-  {
-   "t": "DRN",
-   "name": "Direxion Daily Real Estate Bull 3X ETF",
-   "side": "buy",
-   "w_from": 0.0,
-   "w_to": 0.119181
-  },
-  {
-   "t": "LABU",
-   "name": "Direxion Daily S&P Biotech Bull 3X ETF",
-   "side": "sell",
-   "w_from": 0.060796,
-   "w_to": 0.0
-  },
-  {
-   "t": "IBB",
-   "name": "iShares Biotechnology ETF",
-   "side": "sell",
-   "w_from": 0.248793,
-   "w_to": 0.234082
-  },
-  {
-   "t": "XLE",
-   "name": "State Street Energy Select Sector SPDR ETF",
-   "side": "sell",
-   "w_from": 0.174145,
-   "w_to": 0.162357
-  },
-  {
-   "t": "ERX",
-   "name": "Direxion Energy Bull 2X ETF",
-   "side": "sell",
-   "w_from": 0.08663,
-   "w_to": 0.078894
-  },
-  {
-   "t": "CURE",
-   "name": "Direxion Daily Healthcare Bull 3X ETF",
-   "side": "sell",
-   "w_from": 0.110199,
-   "w_to": 0.105168
-  }
- ],
+ "orders": [],
  "preview": [],
  "alerts": [],
  "stats": {
   "live": {
    "days": 54,
-   "sys_pct": -22.9309,
+   "sys_pct": -22.9342,
    "spy_pct": -4.2702
   },
   "windows": [
@@ -162,29 +105,29 @@
     "label": "Since 2012",
     "start": "2012-01-03",
     "end": "2026-12-24",
-    "sys_cagr": 0.189265,
+    "sys_cagr": 0.189217,
     "spy_cagr": 0.145751,
-    "sys_maxdd": -0.523326,
+    "sys_maxdd": -0.523592,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.6021,
+    "sys_sharpe": 0.602,
     "spy_sharpe": 0.7997
    },
    {
     "label": "2012 to 2022-09",
     "start": "2012-01-03",
     "end": "2022-09-30",
-    "sys_cagr": 0.138385,
+    "sys_cagr": 0.138326,
     "spy_cagr": 0.123395,
-    "sys_maxdd": -0.523326,
+    "sys_maxdd": -0.523592,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.527,
+    "sys_sharpe": 0.5269,
     "spy_sharpe": 0.7402
    },
    {
     "label": "Since 2022-10",
     "start": "2022-10-03",
     "end": "2026-12-24",
-    "sys_cagr": 0.329651,
+    "sys_cagr": 0.329638,
     "spy_cagr": 0.204841,
     "sys_maxdd": -0.421661,
     "spy_maxdd": -0.187552,
@@ -195,29 +138,29 @@
     "label": "Live",
     "start": "2026-10-07",
     "end": "2026-12-24",
-    "sys_cagr": -0.703443,
+    "sys_cagr": -0.703502,
     "spy_cagr": -0.200352,
     "sys_maxdd": -0.287182,
     "spy_maxdd": -0.116187,
-    "sys_sharpe": -3.7351,
+    "sys_sharpe": -3.7359,
     "spy_sharpe": -0.9961
    }
   ],
   "yearly": [
    {
     "year": 2012,
-    "sys": 0.107252,
+    "sys": 0.107253,
     "spy": 0.159904
    },
    {
     "year": 2013,
-    "sys": 1.021609,
+    "sys": 1.021608,
     "spy": 0.323078
    },
    {
     "year": 2014,
-    "sys": 0.260907,
-    "spy": 0.134637
+    "sys": 0.260906,
+    "spy": 0.134638
    },
    {
     "year": 2015,
@@ -232,21 +175,21 @@
    {
     "year": 2017,
     "sys": 0.60755,
-    "spy": 0.217054
+    "spy": 0.217055
    },
    {
     "year": 2018,
-    "sys": -0.307918,
+    "sys": -0.308305,
     "spy": -0.04569
    },
    {
     "year": 2019,
     "sys": 0.153517,
-    "spy": 0.312238
+    "spy": 0.312239
    },
    {
     "year": 2020,
-    "sys": 0.430773,
+    "sys": 0.430774,
     "spy": 0.183316
    },
    {
@@ -276,7 +219,7 @@
    },
    {
     "year": 2026,
-    "sys": 0.123291,
+    "sys": 0.123242,
     "spy": 0.097554
    }
   ],
@@ -1874,7 +1817,7 @@
     {
      "t": "XLV",
      "side": "sell",
-     "w_from": 0.319438,
+     "w_from": 0.319436,
      "w_to": 0.0
     },
     {
@@ -1898,28 +1841,33 @@
     {
      "t": "IBB",
      "side": "sell",
-     "w_from": 0.248793,
+     "w_from": 0.248797,
      "w_to": 0.234082
     },
     {
      "t": "XLE",
      "side": "sell",
-     "w_from": 0.174145,
+     "w_from": 0.174144,
      "w_to": 0.162357
     },
     {
      "t": "ERX",
      "side": "sell",
-     "w_from": 0.08663,
+     "w_from": 0.086629,
      "w_to": 0.078894
     },
     {
      "t": "CURE",
      "side": "sell",
-     "w_from": 0.110199,
+     "w_from": 0.110198,
      "w_to": 0.105168
     }
    ]
+  },
+  {
+   "date": "2026-12-28",
+   "slot": "open",
+   "orders": []
   }
  ]
 }
