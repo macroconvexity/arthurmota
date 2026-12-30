@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-30T21:01:43Z",
+ "updated": "2026-12-30T21:58:57Z",
  "slot": "manual",
- "as_of_ny": "2026-12-30 16:00",
+ "as_of_ny": "2026-12-30 16:57",
  "last_close": "2026-12-29",
  "live_since": "2026-10-07",
  "in_sample": true,
@@ -10,12 +10,12 @@
    "t": "SCHD",
    "name": "Schwab US Dividend Equity ETF",
    "lev": 1,
-   "w": 0.301581,
+   "w": 0.301528,
    "w_target": 0.326177,
-   "px": 34.705,
-   "chg_pct": -0.758,
+   "px": 34.71,
+   "chg_pct": -0.744,
    "since": "2026-12-24",
-   "pnl_pct": 0.283,
+   "pnl_pct": 0.298,
    "locked": false,
    "band_pct": 2.503,
    "breach": false
@@ -24,7 +24,7 @@
    "t": "IBB",
    "name": "iShares Biotechnology ETF",
    "lev": 1,
-   "w": 0.230542,
+   "w": 0.230468,
    "w_target": 0.224051,
    "px": 218.23,
    "chg_pct": -0.958,
@@ -38,7 +38,7 @@
    "t": "XLE",
    "name": "State Street Energy Select Sector SPDR ETF",
    "lev": 1,
-   "w": 0.165612,
+   "w": 0.165559,
    "w_target": 0.159019,
    "px": 62.67,
    "chg_pct": -0.697,
@@ -52,12 +52,12 @@
    "t": "DRN",
    "name": "Direxion Daily Real Estate Bull 3X ETF",
    "lev": 3,
-   "w": 0.115657,
+   "w": 0.115508,
    "w_target": 0.107428,
-   "px": 10.31,
-   "chg_pct": -3.914,
+   "px": 10.3,
+   "chg_pct": -4.007,
    "since": "2026-12-24",
-   "pnl_pct": -3.119,
+   "pnl_pct": -3.213,
    "locked": false,
    "band_pct": 7.582,
    "breach": false
@@ -66,12 +66,12 @@
    "t": "CURE",
    "name": "Direxion Daily Healthcare Bull 3X ETF",
    "lev": 3,
-   "w": 0.105102,
+   "w": 0.105303,
    "w_target": 0.105986,
-   "px": 152.4893,
-   "chg_pct": -1.905,
+   "px": 152.83,
+   "chg_pct": -1.685,
    "since": "2026-10-15",
-   "pnl_pct": -4.342,
+   "pnl_pct": -4.128,
    "locked": false,
    "band_pct": 7.608,
    "breach": false
@@ -80,12 +80,12 @@
    "t": "ERX",
    "name": "Direxion Energy Bull 2X ETF",
    "lev": 2,
-   "w": 0.081507,
+   "w": 0.081634,
    "w_target": 0.077338,
-   "px": 100.89,
-   "chg_pct": -1.571,
+   "px": 101.08,
+   "chg_pct": -1.385,
    "since": "2026-10-09",
-   "pnl_pct": -0.909,
+   "pnl_pct": -0.722,
    "locked": false,
    "band_pct": 9.917,
    "breach": false
@@ -97,60 +97,60 @@
  "stats": {
   "live": {
    "days": 57,
-   "sys_pct": -23.7856,
-   "spy_pct": -5.6268
+   "sys_pct": -23.7613,
+   "spy_pct": -5.6436
   },
   "windows": [
    {
     "label": "Since 2012",
     "start": "2012-01-03",
     "end": "2026-12-30",
-    "sys_cagr": 0.187983,
-    "spy_cagr": 0.144534,
-    "sys_maxdd": -0.524716,
+    "sys_cagr": 0.18824,
+    "spy_cagr": 0.144521,
+    "sys_maxdd": -0.523325,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.5993,
+    "sys_sharpe": 0.5999,
     "spy_sharpe": 0.7933
    },
    {
     "label": "2012 to 2022-09",
     "start": "2012-01-03",
     "end": "2022-09-30",
-    "sys_cagr": 0.138075,
-    "spy_cagr": 0.123395,
-    "sys_maxdd": -0.524716,
+    "sys_cagr": 0.138385,
+    "spy_cagr": 0.123394,
+    "sys_maxdd": -0.523325,
     "spy_maxdd": -0.337173,
-    "sys_sharpe": 0.5262,
+    "sys_sharpe": 0.527,
     "spy_sharpe": 0.7402
    },
    {
     "label": "Since 2022-10",
     "start": "2022-10-03",
     "end": "2026-12-30",
-    "sys_cagr": 0.325075,
-    "spy_cagr": 0.20014,
+    "sys_cagr": 0.325175,
+    "spy_cagr": 0.200089,
     "sys_maxdd": -0.421661,
     "spy_maxdd": -0.187552,
-    "sys_sharpe": 0.7578,
-    "spy_sharpe": 0.9333
+    "sys_sharpe": 0.758,
+    "spy_sharpe": 0.9331
    },
    {
     "label": "Live",
     "start": "2026-10-07",
     "end": "2026-12-30",
-    "sys_cagr": -0.699061,
-    "spy_cagr": -0.240364,
+    "sys_cagr": -0.698635,
+    "spy_cagr": -0.240962,
     "sys_maxdd": -0.287182,
     "spy_maxdd": -0.116187,
-    "sys_sharpe": -3.7877,
-    "spy_sharpe": -1.2479
+    "sys_sharpe": -3.7838,
+    "spy_sharpe": -1.2511
    }
   ],
   "yearly": [
    {
     "year": 2012,
-    "sys": 0.107251,
-    "spy": 0.159904
+    "sys": 0.10725,
+    "spy": 0.159903
    },
    {
     "year": 2013,
@@ -164,13 +164,13 @@
    },
    {
     "year": 2015,
-    "sys": -0.349608,
+    "sys": -0.349607,
     "spy": 0.012343
    },
    {
     "year": 2016,
-    "sys": 0.180972,
-    "spy": 0.119978
+    "sys": 0.18097,
+    "spy": 0.119979
    },
    {
     "year": 2017,
@@ -179,48 +179,48 @@
    },
    {
     "year": 2018,
-    "sys": -0.309937,
+    "sys": -0.307918,
     "spy": -0.04569
    },
    {
     "year": 2019,
-    "sys": 0.153517,
+    "sys": 0.153518,
     "spy": 0.312238
    },
    {
     "year": 2020,
-    "sys": 0.430772,
+    "sys": 0.430774,
     "spy": 0.183317
    },
    {
     "year": 2021,
-    "sys": 0.219715,
+    "sys": 0.219716,
     "spy": 0.287288
    },
    {
     "year": 2022,
-    "sys": -0.159503,
+    "sys": -0.159504,
     "spy": -0.181754
    },
    {
     "year": 2023,
-    "sys": 0.361134,
+    "sys": 0.361133,
     "spy": 0.261758
    },
    {
     "year": 2024,
-    "sys": 0.361588,
+    "sys": 0.361583,
     "spy": 0.248865
    },
    {
     "year": 2025,
-    "sys": 0.568591,
-    "spy": 0.17719
+    "sys": 0.568597,
+    "spy": 0.177191
    },
    {
     "year": 2026,
-    "sys": 0.110832,
-    "spy": 0.082
+    "sys": 0.111187,
+    "spy": 0.081807
    }
   ],
   "cost": {
